@@ -4,14 +4,15 @@ import { StudioCanvas } from '../../../core/StudioCanvas';
 import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
+import { PBR_PRESETS } from '../../../materials/pbrPresets';
 
 const Observatory: React.FC<{ frame: number }> = ({ frame }) => <group rotation={[0, frame * 0.0007, 0]}>
-  <mesh position={[0, -1.35, 0]}><cylinderGeometry args={[3.4, 3.8, 0.5, 96]} /><meshStandardMaterial color="#a58a63" roughness={0.78} /></mesh>
-  <mesh position={[0, -0.95, 0]}><cylinderGeometry args={[2.8, 2.8, 0.18, 96]} /><meshStandardMaterial color="#c1a77b" roughness={0.48} /></mesh>
+  <mesh position={[0, -1.35, 0]}><cylinderGeometry args={[3.4, 3.8, 0.5, 96]} /><meshPhysicalMaterial {...PBR_PRESETS.warmLimestone} /></mesh>
+  <mesh position={[0, -0.95, 0]}><cylinderGeometry args={[2.8, 2.8, 0.18, 96]} /><meshPhysicalMaterial {...PBR_PRESETS.paleLimestone} /></mesh>
   {Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
     return <group key={i} position={[Math.cos(a) * 2.45, -0.1, Math.sin(a) * 2.45]}>
-      <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.22, 1.6, 0.22]} /><meshStandardMaterial color="#b59a70" roughness={0.72} /></mesh>
+      <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.22, 1.6, 0.22]} /><meshPhysicalMaterial {...PBR_PRESETS.warmLimestone} /></mesh>
       <mesh position={[0, 1.55, 0]}><boxGeometry args={[0.38, 0.16, 0.38]} /><meshStandardMaterial color="#c49d5d" metalness={0.72} roughness={0.32} /></mesh>
     </group>;
   })}
