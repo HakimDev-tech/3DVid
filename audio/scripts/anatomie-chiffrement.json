@@ -1,23 +1,11 @@
 {
-  "title": "Anatomie du chiffrement — L'invisible en couches",
-  "language": "fr",
-  "voice": "estelle",
+  "title": "The Anatomy of Encryption — Layers of the Invisible",
+  "language": "en",
+  "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    {
-      "id": "hook",
-      "start_frame": 0,
-      "text": "Un message traverse le réseau. Qui peut réellement le lire ?"
-    },
-    {
-      "id": "explain",
-      "start_frame": 240,
-      "text": "Le chiffrement rend les données illisibles sans la clé. Chaque couche protège le secret pendant son trajet."
-    },
-    {
-      "id": "outro",
-      "start_frame": 720,
-      "text": "La sécurité contrôle qui peut déchiffrer le message."
-    }
+    { "id": "hook", "start_frame": 0, "text": "A message travels across the network. Who can actually read it?" },
+    { "id": "explain", "start_frame": 240, "text": "Encryption makes data unreadable without the key. Each layer protects the secret as it travels." },
+    { "id": "outro", "start_frame": 720, "text": "Security determines who is allowed to decrypt the message." }
   ]
 }
