@@ -87,7 +87,7 @@ Normal renders use the local procedural studio reflection rig and do not fetch t
 4. Place runtime assets in `public/models/` and reference them with `AssetModel`, for example `src="/models/watch.glb"`.
 5. Validate transmission, clearcoat, and shadow behavior under the actual HDR environment; avoid using metalness as a substitute for a correct material.
 
-All four pilot scenes now have a dedicated hero asset path. The three new episode models are original procedural CAD-like meshes with authored PBR material assignments, not scanned or sculpted photogrammetry assets. They substantially replace the central hero assemblies, while pendulum motion, network particles, environmental dressing and Chronos exploded details remain procedural. This is a stronger hybrid production foundation, not a guarantee of photorealism: high-frequency surface imperfections, photographic textures, final HDRI art direction and shot-by-shot visual review are still required.
+All four pilot scenes now have a dedicated hero asset path. The three new episode models are original procedural CAD-like meshes with metallic-roughness PBR materials and embedded deterministic micro-textures, not scanned or sculpted photogrammetry assets. They substantially replace the central hero assemblies, while pendulum motion, network particles, environmental dressing and Chronos exploded details remain procedural. This is a stronger hybrid production foundation, not a guarantee of photorealism: high-frequency surface imperfections, photographic textures, final HDRI art direction and shot-by-shot visual review are still required.
 
 ## Composition profiles
 
