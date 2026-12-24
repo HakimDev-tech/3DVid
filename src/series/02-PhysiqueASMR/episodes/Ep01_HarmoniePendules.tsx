@@ -11,9 +11,9 @@ const PendulumArray: React.FC<{ frame: number }> = ({ frame }) => <group>
     const phase = (frame / 60) * (1.1 + i * 0.035);
     const angle = Math.sin(phase) * 0.62;
     return <group key={i} position={[(i - 11.5) * 0.32, 2.1, 0]} rotation={[0, 0, angle]}>
-      <mesh position={[0, -length / 2, 0]}><cylinderGeometry args={[0.025, 0.025, length, 16]} /><meshStandardMaterial color="#b88750" metalness={0.9} roughness={0.25} /></mesh>
-      <mesh position={[0, -length, 0]}><sphereGeometry args={[0.14, 32, 24]} /><meshPhysicalMaterial color="#d5e5ed" metalness={0.25} roughness={0.08} transmission={0.35} thickness={0.6} /></mesh>
-      <mesh position={[0, -length, 0]}><sphereGeometry args={[0.065, 24, 16]} /><meshPhysicalMaterial color="#c8954d" metalness={0.9} roughness={0.2} /></mesh>
+      <mesh position={[0, -length / 2, 0]}><cylinderGeometry args={[0.025, 0.025, length, 16]} /><meshStandardMaterial color="#b88750" metalness={0.88} roughness={0.34} /></mesh>
+      <mesh position={[0, -length, 0]}><sphereGeometry args={[0.14, 32, 24]} /><meshPhysicalMaterial color="#d5e5ed" metalness={0.05} roughness={0.16} transmission={0.35} thickness={0.6} /></mesh>
+      <mesh position={[0, -length, 0]}><sphereGeometry args={[0.065, 24, 16]} /><meshPhysicalMaterial color="#c8954d" metalness={0.9} roughness={0.3} /></mesh>
     </group>;
   })}
 </group>;
