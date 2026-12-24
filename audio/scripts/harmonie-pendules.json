@@ -11,12 +11,12 @@
     },
     {
       "id": "explain",
-      "start_frame": 210,
+      "start_frame": 180,
       "text": "Lâchés ensemble, ces pendules suivent chacun leur propre période. Peu à peu, leurs oscillations se désynchronisent et dessinent un motif vivant."
     },
     {
       "id": "outro",
-      "start_frame": 660,
+      "start_frame": 630,
       "text": "L'ordre et le désordre ne sont parfois qu'une question de rythme."
     }
   ]
