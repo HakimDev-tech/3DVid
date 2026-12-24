@@ -23,7 +23,7 @@ const PendulumArray: React.FC<{ frame: number }> = ({ frame }) => <group>
 export const HarmoniePendules: React.FC = () => {
   const frame = useCurrentFrame();
   return <>
-    <StudioCanvas><color attach="background" args={['#101216']} /><CinematicCamera frame={frame} from={[0, 0.35, 11]} to={[0, 0.2, 9.2]} target={[0, 0.4, 0]} /><StudioLighting preset="museum-daylight" /><AssetModel src="/models/pendulum_precision_rack.glb" /><PendulumArray frame={frame} /><mesh position={[0, -0.35, -0.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[10, 5]} /><meshStandardMaterial color="#27231e" roughness={0.62} /></mesh></StudioCanvas>
+    <StudioCanvas environmentFile="/environments/studio_small_03.hdr"><color attach="background" args={['#101216']} /><CinematicCamera frame={frame} from={[0, 0.35, 11]} to={[0, 0.2, 9.2]} target={[0, 0.4, 0]} /><StudioLighting preset="museum-daylight" /><AssetModel src="/models/pendulum_precision_rack.glb" /><PendulumArray frame={frame} /><mesh position={[0, -0.35, -0.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[10, 5]} /><meshStandardMaterial color="#27231e" roughness={0.62} /></mesh></StudioCanvas>
     <HudOverlay title="PENDULUM HARMONY" subtitle="THE RHYTHM OF CHAOS" />
     <NarrationAudio src="audio/generated/harmonie-pendules.wav" enabled />
   </>;
