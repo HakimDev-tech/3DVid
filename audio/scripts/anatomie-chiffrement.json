@@ -11,12 +11,12 @@
     },
     {
       "id": "explain",
-      "start_frame": 210,
+      "start_frame": 180,
       "text": "Le chiffrement transforme une information lisible en données inintelligibles sans la clé appropriée. Les opérations s'enchaînent, les couches se referment, et le secret reste protégé."
     },
     {
       "id": "outro",
-      "start_frame": 690,
+      "start_frame": 630,
       "text": "La sécurité n'est pas de cacher le message. C'est de contrôler qui peut le déchiffrer."
     }
   ]
