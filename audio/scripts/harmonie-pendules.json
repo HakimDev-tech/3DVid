@@ -1,23 +1,11 @@
 {
-  "title": "Harmonie des pendules — Le rythme du chaos",
-  "language": "fr",
-  "voice": "estelle",
+  "title": "Pendulum Harmony — The Rhythm of Chaos",
+  "language": "en",
+  "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    {
-      "id": "hook",
-      "start_frame": 0,
-      "text": "Un mouvement simple. Une multitude de trajectoires."
-    },
-    {
-      "id": "explain",
-      "start_frame": 180,
-      "text": "Lâchés ensemble, ces pendules suivent chacun leur propre période. Peu à peu, leurs oscillations se désynchronisent et dessinent un motif vivant."
-    },
-    {
-      "id": "outro",
-      "start_frame": 630,
-      "text": "L'ordre et le désordre ne sont parfois qu'une question de rythme."
-    }
+    { "id": "hook", "start_frame": 0, "text": "One simple motion. Countless trajectories." },
+    { "id": "explain", "start_frame": 180, "text": "Released together, each pendulum follows its own period. Gradually, their oscillations fall out of sync, creating a pattern that is constantly changing." },
+    { "id": "outro", "start_frame": 630, "text": "Sometimes, order and chaos are separated by nothing more than rhythm." }
   ]
 }
