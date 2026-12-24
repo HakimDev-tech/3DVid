@@ -2,6 +2,7 @@ import React from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
 import { MeshPhysicalMaterial } from 'three';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
 
 const gold = new MeshPhysicalMaterial({
@@ -60,10 +61,7 @@ export const ChronosZero: React.FC = () => {
   return (
     <>
       <StudioCanvas>
-        <ambientLight intensity={0.22} />
-        <spotLight position={[4, 7, 5]} intensity={125} angle={0.35} penumbra={0.82} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
-        <pointLight position={[-4, 1, -3]} intensity={24} color="#8fc7ff" distance={16} decay={2} />
-        <pointLight position={[2, 3, -5]} intensity={32} color="#ffd4a0" distance={18} decay={2} />
+        <StudioLighting preset="studio-luxury" />
         <WatchMechanism frame={frame} />
         <mesh position={[0, -2.5, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <cylinderGeometry args={[3.4, 3.6, 0.35, 96]} />
