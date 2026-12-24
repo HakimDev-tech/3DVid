@@ -30,16 +30,16 @@ If Git Bash cannot find `uv`, install uv using the official Astral installation 
 
 ## Produce the videos directly
 
-Install the pinned CC0 model/HDRI, generate narration, then render the MP4s. These commands do not start Remotion Studio:
+Run the complete production pipeline. `render:all:formats` provisions the pinned CC0 model and local HDRI, validates and generates all four English voice-overs, then renders all eight MP4 deliverables. It does not start Remotion Studio:
 
 ```bash
 pnpm typecheck
-pnpm assets:install
-pnpm audio:all
 pnpm render:all:formats
 ```
 
-The audio scripts use English narration. The landscape MP4 files are written to `out/`. To produce both landscape and portrait deliverables, use `pnpm render:all:formats`:
+For a manual/staged workflow, run `pnpm assets:install`, `pnpm audio:all`, then `pnpm render:all` and `pnpm render:all:portrait`. The individual `render:ep1-*` commands are low-level render commands and expect their model, HDRI, and narration files to have already been prepared.
+
+The audio scripts use English narration. The landscape MP4 files are written to `out/`. To produce both landscape and portrait deliverables, use `pnpm render:all:formats`. This command prepares dependencies before rendering:
 
 - `out/chronos-zero.mp4`
 - `out/harmonie-pendules.mp4`
