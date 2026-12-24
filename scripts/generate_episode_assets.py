@@ -99,6 +99,11 @@ def main():
     for filename,scene in assets:
         path=OUT/filename; scene.export(path); check=trimesh.load(path,force="scene")
         if len(check.geometry)<50 or not check.bounds.any() or not (check.bounds[1]>check.bounds[0]).all(): raise RuntimeError(f"Invalid GLB: {filename}")
+        for mesh in check.geometry.values():
+            uv = getattr(mesh.visual, "uv", None)
+            texture = getattr(getattr(mesh.visual, "material", None), "baseColorTexture", None)
+            if uv is None or len(uv) != len(mesh.vertices) or texture is None:
+                raise RuntimeError(f"Missing UVs or embedded base-color texture in {filename}")
         print(f"{path.relative_to(ROOT)}: {len(check.geometry)} meshes, {sum(len(m.faces) for m in check.geometry.values())} triangles, {path.stat().st_size} bytes")
         manifest_path = ROOT / "public" / "asset-manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"provider": "3DVid", "assets": []}
