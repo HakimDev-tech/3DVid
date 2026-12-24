@@ -5,7 +5,7 @@
   "sample_rate": 24000,
   "segments": [
     { "id": "hook", "start_frame": 0, "text": "One motion. Endless paths." },
-    { "id": "explain", "start_frame": 180, "text": "Each pendulum follows its own period. Their rhythms gradually drift apart, turning one synchronized motion into a constantly changing pattern." },
+    { "id": "explain", "start_frame": 180, "text": "Each pendulum has its own rhythm. As they drift out of sync, motion becomes an ever-changing pattern." },
     { "id": "outro", "start_frame": 630, "text": "Sometimes, order and chaos are separated by nothing more than rhythm." }
   ]
 }
