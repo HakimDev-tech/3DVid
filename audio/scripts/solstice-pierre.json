@@ -1,23 +1,11 @@
 {
-  "title": "Solstice de pierre — La lumière comme matière",
-  "language": "fr",
-  "voice": "estelle",
+  "title": "Stone Solstice — Light as a Material",
+  "language": "en",
+  "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    {
-      "id": "hook",
-      "start_frame": 0,
-      "text": "La pierre demeure. La lumière, elle, transforme tout."
-    },
-    {
-      "id": "explain",
-      "start_frame": 180,
-      "text": "Au fil du solstice, le soleil glisse sur les arêtes, révèle les reliefs et redessine l'espace. L'architecture devient un instrument qui mesure le passage du jour."
-    },
-    {
-      "id": "outro",
-      "start_frame": 630,
-      "text": "Un instant de lumière. Une géométrie qui le rend éternel."
-    }
+    { "id": "hook", "start_frame": 0, "text": "The stone remains. Light transforms everything." },
+    { "id": "explain", "start_frame": 180, "text": "As the solstice unfolds, sunlight glides across the edges, reveals the textures, and reshapes the space. Architecture becomes an instrument for measuring the passage of the day." },
+    { "id": "outro", "start_frame": 630, "text": "One moment of light. A geometry that makes it eternal." }
   ]
 }
