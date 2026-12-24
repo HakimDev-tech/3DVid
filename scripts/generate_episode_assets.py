@@ -18,7 +18,7 @@ def box(size, pos):
     m=trimesh.creation.box(extents=size); m.apply_translation(pos); return m
 def cyl(r,h,pos,n=48,y=False):
     m=trimesh.creation.cylinder(radius=r,height=h,sections=n)
-    if y: m.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[1,0,0]))
+    if y: m.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0]))
     m.apply_translation(pos); return m
 def ball(r,pos,sub=2):
     m=trimesh.creation.icosphere(subdivisions=sub,radius=r); m.apply_translation(pos); return m
