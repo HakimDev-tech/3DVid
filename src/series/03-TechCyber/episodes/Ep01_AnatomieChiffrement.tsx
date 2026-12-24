@@ -11,7 +11,7 @@ import { AssetModel } from '../../../core/AssetModel';
 export const AnatomieChiffrement: React.FC = () => {
   const frame = useCurrentFrame();
   return <>
-    <StudioCanvas>
+    <StudioCanvas environmentFile="/environments/studio_small_03.hdr">
       <CinematicCamera frame={frame} from={[0.25, 0.1, 8.8]} to={[-0.15, 0.1, 6.9]} target={[0, 0, 0]} />
       <color attach="background" args={['#03080d']} />
       <fog attach="fog" args={['#03080d', 7, 18]} />
