@@ -1,9 +1,9 @@
 import React, { Suspense, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import type { GroupProps } from '@react-three/fiber';
-import type { Mesh } from 'three';
+import type { ThreeElements } from '@react-three/fiber';
+import { Mesh, type Object3D } from 'three';
 
-type AssetModelProps = GroupProps & { src: string };
+type AssetModelProps = ThreeElements['group'] & { src: string };
 
 const LoadedModel: React.FC<AssetModelProps> = ({ src, ...props }) => {
   const { scene } = useGLTF(src);
@@ -11,11 +11,10 @@ const LoadedModel: React.FC<AssetModelProps> = ({ src, ...props }) => {
   // materials remain shared through the GLTF cache to avoid needless copies.
   const instance = useMemo(() => {
     const clone = scene.clone(true);
-    clone.traverse((object) => {
-      const mesh = object as Mesh;
-      if (mesh.isMesh) {
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+    clone.traverse((object: Object3D) => {
+      if (object instanceof Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
       }
     });
     return clone;
