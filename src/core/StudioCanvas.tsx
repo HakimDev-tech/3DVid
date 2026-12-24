@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { ThreeCanvas } from '@remotion/three';
-import { useVideoConfig } from 'remotion';
+import { staticFile, useVideoConfig } from 'remotion';
 import { Environment, Lightformer } from '@react-three/drei';
 import type { ReactNode } from 'react';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from 'three';
@@ -23,6 +23,11 @@ const StudioReflectionRig: React.FC = () => (
 
 export const StudioCanvas: React.FC<StudioCanvasProps> = ({ children, environmentFile }) => {
   const { width, height } = useVideoConfig();
+  // Resolve HDRIs from public/ using Remotion's static asset URL. Strip a
+  // leading slash to support the existing episode-level path convention.
+  const environmentUrl = environmentFile
+    ? staticFile(environmentFile.replace(/^\/+/, ''))
+    : undefined;
 
   return (
     <ThreeCanvas
@@ -46,8 +51,8 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({ children, environmen
     >
       <color attach="background" args={['#050507']} />
       <Suspense fallback={null}>
-        {environmentFile ? (
-          <Environment files={environmentFile} environmentIntensity={0.8} />
+        {environmentUrl ? (
+          <Environment files={environmentUrl} environmentIntensity={0.8} />
         ) : (
           <StudioReflectionRig />
         )}
