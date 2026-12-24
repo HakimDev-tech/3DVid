@@ -4,8 +4,8 @@
   "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    { "id": "hook", "start_frame": 0, "text": "A message crosses the network. Who reads it?" },
-    { "id": "explain", "start_frame": 240, "text": "Encryption makes data unreadable without the key. Each layer protects the secret as it travels." },
-    { "id": "outro", "start_frame": 720, "text": "The key reveals the message." }
+    { "id": "hook", "start_frame": 0, "text": "Who can read this?" },
+    { "id": "explain", "start_frame": 240, "text": "Encryption hides data. Only the right key reveals its contents." },
+    { "id": "outro", "start_frame": 720, "text": "The key reveals." }
   ]
 }
