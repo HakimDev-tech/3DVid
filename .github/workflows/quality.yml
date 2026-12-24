@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate Python scripts
-        run: python -m py_compile audio/validate_scripts.py scripts/fetch_assets.py
+        run: python -m py_compile audio/validate_scripts.py scripts/fetch_assets.py scripts/generate_episode_assets.py
       - name: Validate English narration scripts
         run: python audio/validate_scripts.py
       - name: Setup pnpm
