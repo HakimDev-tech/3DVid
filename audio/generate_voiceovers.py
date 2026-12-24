@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate frame-cued French narration with the local Kyutai Pocket TTS API."""
+"""Generate frame-cued English narration with the local Kyutai Pocket TTS API."""
 from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -24,11 +23,8 @@ SUPPORTED_EPISODES = (
     "solstice-pierre",
 )
 
-def generate_episode(
-    model: TTSModel,
-    voice_state: dict,
-    episode_id: str,
-) -> None:
+
+def generate_episode(model: TTSModel, voice_state: dict, episode_id: str) -> None:
     script_path = SCRIPTS_DIR / f"{episode_id}.json"
     if not script_path.exists():
         raise FileNotFoundError(f"Unknown episode script: {script_path}")
@@ -82,8 +78,8 @@ def generate_episode(
         "episode": episode_id,
         "title": script.get("title", episode_id),
         "provider": "Kyutai Pocket TTS",
-        "language": script.get("language", "fr"),
-        "voice": script.get("voice", "estelle"),
+        "language": script.get("language", "en"),
+        "voice": script.get("voice", "alba"),
         "fps": FPS,
         "sampleRate": sample_rate,
         "durationSeconds": round(len(complete_audio) / sample_rate, 3),
@@ -96,6 +92,7 @@ def generate_episode(
     )
     print(f"[{episode_id}] Wrote {output_path} ({manifest['durationSeconds']}s)")
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -103,19 +100,18 @@ def main() -> int:
     group.add_argument("--all", action="store_true")
     parser.add_argument(
         "--voice",
-        help="Pocket TTS built-in voice name or local audio conditioning file.",
+        help="Pocket TTS built-in English voice name or local audio conditioning file.",
     )
     args = parser.parse_args()
     episodes = list(SUPPORTED_EPISODES) if args.all else [args.episode]
 
     try:
-        # Load the model and voice state once for the complete batch.
-        print("Loading Pocket TTS French model on the local machine...")
-        model = TTSModel.load_model(language="french")
+        print("Loading Pocket TTS English model on the local machine...")
+        model = TTSModel.load_model(language="english")
         first_script = json.loads(
             (SCRIPTS_DIR / f"{episodes[0]}.json").read_text(encoding="utf-8")
         )
-        voice = args.voice or first_script.get("voice", "estelle")
+        voice = args.voice or first_script.get("voice", "alba")
         voice_state = model.get_state_for_audio_prompt(voice)
         for episode_id in episodes:
             generate_episode(model, voice_state, episode_id)
@@ -123,6 +119,7 @@ def main() -> int:
         print(f"Audio generation failed: {error}", file=sys.stderr)
         return 1
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
