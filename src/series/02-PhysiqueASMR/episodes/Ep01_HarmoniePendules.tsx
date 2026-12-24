@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
 
@@ -20,7 +21,7 @@ const PendulumArray: React.FC<{ frame: number }> = ({ frame }) => <group>
 export const HarmoniePendules: React.FC = () => {
   const frame = useCurrentFrame();
   return <>
-    <StudioCanvas><color attach="background" args={['#101216']} /><StudioLighting preset="museum-daylight" /><PendulumArray frame={frame} /><mesh position={[0, 2.25, 0]}><boxGeometry args={[8.2, 0.16, 0.55]} /><meshStandardMaterial color="#292d31" metalness={0.8} roughness={0.28} /></mesh><mesh position={[0, -0.35, -0.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[10, 5]} /><meshStandardMaterial color="#27231e" roughness={0.62} /></mesh></StudioCanvas>
+    <StudioCanvas><color attach="background" args={['#101216']} /><CinematicCamera frame={frame} from={[0, 0.35, 11]} to={[0, 0.2, 9.2]} target={[0, 0.4, 0]} /><StudioLighting preset="museum-daylight" /><PendulumArray frame={frame} /><mesh position={[0, 2.25, 0]}><boxGeometry args={[8.2, 0.16, 0.55]} /><meshStandardMaterial color="#292d31" metalness={0.8} roughness={0.28} /></mesh><mesh position={[0, -0.35, -0.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[10, 5]} /><meshStandardMaterial color="#27231e" roughness={0.62} /></mesh></StudioCanvas>
     <NarrationAudio src="audio/generated/harmonie-pendules.wav" enabled />
   </>;
 };
