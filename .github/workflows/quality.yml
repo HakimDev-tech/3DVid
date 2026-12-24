@@ -16,6 +16,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate English narration scripts
+        run: python audio/validate_scripts.py
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
