@@ -17,8 +17,8 @@ EPISODES = (
 )
 FPS = 60
 DURATION_FRAMES = 900
-MAX_WORDS_PER_SECOND = 2.5
-SAFETY_MARGIN_SECONDS = 0.5
+MAX_WORDS_PER_SECOND = 1.4
+SAFETY_MARGIN_SECONDS = 0.75
 
 
 def validate_episode(episode: str) -> list[str]:
@@ -111,7 +111,7 @@ def main() -> int:
         return 1
     print(
         f"Validated {len(EPISODES)} English narration scripts "
-        f"({FPS} fps, {DURATION_FRAMES / FPS:.0f} seconds, conservative cue budgets)."
+        f"({FPS} fps, {DURATION_FRAMES / FPS:.0f} seconds, strict cue budgets (1.4 words/s, 0.75s reserve)."
     )
     return 0
 
