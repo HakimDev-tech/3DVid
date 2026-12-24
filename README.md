@@ -59,6 +59,17 @@ Do not run `pnpm dev` for final production. The `dev` script is only for optiona
 
 Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame-based start cue at 60 fps. Pocket TTS generates WAV files and JSON timing manifests under `public/audio/generated/`. The four episode compositions include their corresponding narration WAV as an audio layer. Generate the WAV files before rendering; generated audio files are local build assets and are intentionally excluded from Git.
 
+## Rendering pipeline
+
+- The shared R3F canvas uses ACES Filmic tone mapping, sRGB output, soft shadow maps, and a studio HDR environment preset through Drei.
+- A restrained post-processing stack applies highlight bloom, vignette, and fine image noise.
+- `src/core/StudioLighting.tsx` provides calibrated lighting presets for product, museum, cyber, and desert scenes.
+- `src/core/AssetModel.tsx` provides a Suspense-aware loader for PBR glTF/GLB assets placed under `public/`.
+- Prefer glTF 2.0 metallic-roughness materials with base-color, normal, metallic-roughness, and occlusion maps. Use KTX2/Basis texture compression and Draco or Meshopt geometry compression for production assets.
+- Repeated geometry should use instancing when scene complexity warrants it. Keep shadow-casting lights and shadow-map resolution limited to the lights that materially affect the shot.
+
+The Drei `studio` environment preset is fetched from the Drei environment asset CDN. Rendering therefore needs network access on the first load unless the environment asset is cached or replaced with a locally hosted HDR/EXR file. The repository currently provides the loader and rendering infrastructure, not finished external GLB models or a curated local HDRI library.
+
 ## Composition profiles
 
 Each pilot is registered in landscape (1920×1080) and portrait (1080×1920), at 60 fps and 900 frames. The current production scripts render the landscape versions. Output is H.264/MP4.
