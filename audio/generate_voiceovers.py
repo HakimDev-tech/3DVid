@@ -1,111 +1,92 @@
 #!/usr/bin/env python3
-"""Generate French narration WAVs with the official Pocket TTS CLI."""
+"""Generate frame-cued French narration with the local Kyutai Pocket TTS API."""
 from __future__ import annotations
 
 import argparse
 import json
 import shutil
-import subprocess
 import sys
-import wave
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+import numpy as np
+from scipy.io import wavfile
+from pocket_tts import TTSModel
+
+ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parent
 SCRIPTS_DIR = ROOT / "scripts"
 OUTPUT_DIR = PROJECT_ROOT / "public" / "audio" / "generated"
 FPS = 60
-SILENCE_SECONDS = 0.18
+SUPPORTED_EPISODES = (
+    "chronos-zero",
+    "harmonie-pendules",
+    "anatomie-chiffrement",
+    "solstice-pierre",
+)
 
-def wav_info(path: Path) -> tuple[int, int, int]:
-    with wave.open(str(path), "rb") as wav:
-        return wav.getframerate(), wav.getnchannels(), wav.getsampwidth()
-
-def read_pcm(path: Path) -> tuple[wave._wave_params, bytes]:
-    with wave.open(str(path), "rb") as wav:
-        params = wav.getparams()
-        return params, wav.readframes(params.nframes)
-
-def generate_episode(episode_id: str, voice_override: str | None) -> None:
+def generate_episode(
+    model: TTSModel,
+    voice_state: dict,
+    episode_id: str,
+) -> None:
     script_path = SCRIPTS_DIR / f"{episode_id}.json"
     if not script_path.exists():
         raise FileNotFoundError(f"Unknown episode script: {script_path}")
     script = json.loads(script_path.read_text(encoding="utf-8"))
-    if not shutil.which("pocket-tts"):
-        raise RuntimeError("Pocket TTS CLI not found. Run: pnpm audio:install")
-
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    scratch = OUTPUT_DIR / f".{episode_id}-segments"
-    scratch.mkdir(parents=True, exist_ok=True)
-    voice = voice_override or script.get("voice", "estelle")
-    language = script.get("language", "fr")
-    model_language = "french" if language == "fr" else language
-
     segments = sorted(script["segments"], key=lambda item: item["start_frame"])
-    generated: list[tuple[dict, Path, bytes, wave._wave_params]] = []
-    for index, segment in enumerate(segments):
+    if not segments:
+        raise ValueError(f"No narration segments in {script_path}")
+
+    audio_parts: list[np.ndarray] = []
+    cue_data = []
+    cursor_samples = 0
+    sample_rate = model.sample_rate
+
+    for segment in segments:
         text = segment["text"].strip()
         if not text:
             raise ValueError(f"Empty narration segment: {segment['id']}")
-        segment_path = scratch / f"{index:02d}-{segment['id']}.wav"
-        command = [
-            "pocket-tts", "generate",
-            "--text", text,
-            "--voice", voice,
-            "--language", model_language,
-            "--output-path", str(segment_path),
-        ]
-        print(f"[{episode_id}] Generating {segment['id']}...")
-        subprocess.run(command, check=True)
-        params, pcm = read_pcm(segment_path)
-        generated.append((segment, segment_path, pcm, params))
-
-    first_params = generated[0][3]
-    if first_params.nchannels != 1 or first_params.sampwidth != 2:
-        raise RuntimeError("Expected mono 16-bit PCM WAV output from Pocket TTS.")
-    sample_rate = first_params.framerate
-    cursor = 0
-    output_pcm = bytearray()
-    cue_data = []
-
-    for segment, _, pcm, params in generated:
-        if params.framerate != sample_rate or params.nchannels != 1 or params.sampwidth != 2:
-            raise RuntimeError("Pocket TTS segment WAV formats do not match.")
         target_start = round(segment["start_frame"] / FPS * sample_rate)
-        if target_start < cursor:
+        if target_start < cursor_samples:
             raise ValueError(
-                f"Audio overlap at {segment['id']}: starts at frame "
-                f"{segment['start_frame']} before previous segment ends."
+                f"Audio overlap at {segment['id']}: start frame "
+                f"{segment['start_frame']} precedes the previous segment end."
             )
-        output_pcm.extend(b"\x00\x00" * (target_start - cursor))
-        start_sample = target_start
-        output_pcm.extend(pcm)
-        cursor = start_sample + len(pcm) // 2
+
+        silence_samples = target_start - cursor_samples
+        if silence_samples:
+            audio_parts.append(np.zeros(silence_samples, dtype=np.float32))
+
+        print(f"[{episode_id}] Generating {segment['id']}...")
+        generated = model.generate_audio(voice_state, text)
+        pcm = generated.detach().cpu().numpy().astype(np.float32, copy=False).reshape(-1)
+        audio_parts.append(pcm)
+
+        duration_samples = len(pcm)
+        cursor_samples = target_start + duration_samples
         cue_data.append({
             "id": segment["id"],
-            "text": segment["text"],
+            "text": text,
             "startFrame": segment["start_frame"],
-            "startSeconds": round(start_sample / sample_rate, 3),
-            "durationSeconds": round((len(pcm) // 2) / sample_rate, 3),
-            "endFrame": round(cursor / sample_rate * FPS),
+            "startSeconds": round(target_start / sample_rate, 3),
+            "durationSeconds": round(duration_samples / sample_rate, 3),
+            "endFrame": round(cursor_samples / sample_rate * FPS),
         })
 
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     output_path = OUTPUT_DIR / f"{episode_id}.wav"
-    with wave.open(str(output_path), "wb") as output:
-        output.setnchannels(1)
-        output.setsampwidth(2)
-        output.setframerate(sample_rate)
-        output.writeframes(bytes(output_pcm))
+    complete_audio = np.concatenate(audio_parts) if audio_parts else np.zeros(0, dtype=np.float32)
+    wavfile.write(output_path, sample_rate, complete_audio)
 
     manifest = {
         "episode": episode_id,
         "title": script.get("title", episode_id),
         "provider": "Kyutai Pocket TTS",
-        "language": language,
-        "voice": voice,
+        "language": script.get("language", "fr"),
+        "voice": script.get("voice", "estelle"),
         "fps": FPS,
         "sampleRate": sample_rate,
-        "durationSeconds": round(cursor / sample_rate, 3),
+        "durationSeconds": round(len(complete_audio) / sample_rate, 3),
         "audio": f"audio/generated/{episode_id}.wav",
         "segments": cue_data,
     }
@@ -113,27 +94,32 @@ def generate_episode(episode_id: str, voice_override: str | None) -> None:
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    shutil.rmtree(scratch, ignore_errors=True)
     print(f"[{episode_id}] Wrote {output_path} ({manifest['durationSeconds']}s)")
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--episode", choices=[
-        "chronos-zero", "harmonie-pendules",
-        "anatomie-chiffrement", "solstice-pierre",
-    ])
+    group.add_argument("--episode", choices=SUPPORTED_EPISODES)
     group.add_argument("--all", action="store_true")
-    parser.add_argument("--voice", help="Pocket TTS voice name or local conditioning audio path.")
+    parser.add_argument(
+        "--voice",
+        help="Pocket TTS built-in voice name or local audio conditioning file.",
+    )
     args = parser.parse_args()
-    episodes = [
-        "chronos-zero", "harmonie-pendules",
-        "anatomie-chiffrement", "solstice-pierre",
-    ] if args.all else [args.episode]
+    episodes = list(SUPPORTED_EPISODES) if args.all else [args.episode]
+
     try:
-        for episode in episodes:
-            generate_episode(episode, args.voice)
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+        # Load the model and voice state once for the complete batch.
+        print("Loading Pocket TTS French model on the local machine...")
+        model = TTSModel.load_model(language="french")
+        first_script = json.loads(
+            (SCRIPTS_DIR / f"{episodes[0]}.json").read_text(encoding="utf-8")
+        )
+        voice = args.voice or first_script.get("voice", "estelle")
+        voice_state = model.get_state_for_audio_prompt(voice)
+        for episode_id in episodes:
+            generate_episode(model, voice_state, episode_id)
+    except Exception as error:
         print(f"Audio generation failed: {error}", file=sys.stderr)
         return 1
     return 0
