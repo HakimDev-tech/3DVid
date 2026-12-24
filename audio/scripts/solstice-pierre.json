@@ -4,7 +4,7 @@
   "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    { "id": "hook", "start_frame": 0, "text": "The stone remains. Light transforms everything." },
+    { "id": "hook", "start_frame": 0, "text": "Stone endures. Light transforms." },
     { "id": "explain", "start_frame": 180, "text": "Sunlight moves across stone, reshaping edges and textures. Architecture becomes a record of the passing day." },
     { "id": "outro", "start_frame": 630, "text": "Light turns a moment into eternity." }
   ]
