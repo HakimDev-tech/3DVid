@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generate frame-cued English narration with the isolated Pocket TTS CLI."""
+"""Generate frame-cued English narration with cached, measured Pocket TTS audio."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import shutil
@@ -29,17 +30,34 @@ SUPPORTED_EPISODES = (
 )
 
 
+def read_pcm(path: Path) -> bytes:
+    """Read and validate a cached/generated mono 24 kHz PCM16 WAV."""
+    with wave.open(str(path), "rb") as wav:
+        params = wav.getparams()
+        if (
+            params.nchannels != CHANNELS
+            or params.sampwidth != SAMPLE_WIDTH
+            or params.framerate != SAMPLE_RATE
+            or params.nframes <= 0
+            or params.comptype != "NONE"
+        ):
+            raise ValueError(
+                f"Unexpected WAV format for {path.name}: {params}. "
+                "Expected mono, 24 kHz, signed PCM16."
+            )
+        return wav.readframes(params.nframes)
+
+
 def generate_segment(text: str, voice: str, output_path: Path) -> bytes:
-    """Generate one isolated WAV through uvx; never import Pocket TTS in this process."""
+    """Generate one isolated WAV through uvx; never import Pocket TTS here."""
     uvx = shutil.which("uvx")
     if not uvx:
         raise RuntimeError(
             "uvx was not found. Install uv, reopen Git Bash, then retry. "
-            "Pocket TTS is launched in its own isolated Python 3.14 environment."
+            "Pocket TTS runs in its own isolated Python 3.14 environment."
         )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.unlink(missing_ok=True)
     command = [
         uvx, "--python", "3.14", "--with", "tokenizers==0.23.3",
         "pocket-tts", "generate", "--text", text, "--voice", voice,
@@ -50,21 +68,25 @@ def generate_segment(text: str, voice: str, output_path: Path) -> bytes:
 
     if not output_path.is_file() or output_path.stat().st_size == 0:
         raise RuntimeError(f"Pocket TTS did not produce a WAV file: {output_path}")
+    return read_pcm(output_path)
 
-    with wave.open(str(output_path), "rb") as wav:
-        params = wav.getparams()
-        if (
-            params.nchannels != CHANNELS
-            or params.sampwidth != SAMPLE_WIDTH
-            or params.framerate != SAMPLE_RATE
-            or params.nframes <= 0
-            or params.comptype != "NONE"
-        ):
-            raise ValueError(
-                f"Unexpected WAV format for {output_path.name}: {params}. "
-                "Expected mono, 24 kHz, signed PCM16."
-            )
-        return wav.readframes(params.nframes)
+
+def cached_segment(episode_id: str, segment_id: str, text: str, voice: str) -> bytes:
+    """Cache by synthesis inputs so retries never regenerate unchanged speech."""
+    cache_key = hashlib.sha256(
+        f"pocket-tts-cli|{voice}|{SAMPLE_RATE}|{text}".encode("utf-8")
+    ).hexdigest()[:16]
+    raw_path = WORK_DIR / episode_id / f"{segment_id}-{cache_key}.wav"
+    if raw_path.is_file():
+        try:
+            pcm = read_pcm(raw_path)
+            print(f"[{episode_id}] Reusing cached segment '{segment_id}'.")
+            return pcm
+        except (OSError, wave.Error, EOFError, ValueError):
+            raw_path.unlink(missing_ok=True)
+
+    print(f"[{episode_id}] Generating segment '{segment_id}' with voice '{voice}'...")
+    return generate_segment(text, voice, raw_path)
 
 
 def generate_episode(episode_id: str, voice_override: str | None = None) -> None:
@@ -87,37 +109,55 @@ def generate_episode(episode_id: str, voice_override: str | None = None) -> None
     cue_data: list[dict] = []
     cursor_samples = 0
 
-    for segment in segments:
+    for index, segment in enumerate(segments):
         segment_id = segment["id"]
         text = segment["text"].strip()
         if not text:
             raise ValueError(f"Empty narration segment: {segment_id}")
 
         start_frame = segment["start_frame"]
-        if not isinstance(start_frame, int) or not 0 <= start_frame < DURATION_FRAMES:
+        if not isinstance(start_frame, int) or isinstance(start_frame, bool) or not 0 <= start_frame < DURATION_FRAMES:
             raise ValueError(f"Invalid start_frame for {segment_id}: {start_frame}")
 
         target_start = round(start_frame / FPS * SAMPLE_RATE)
         if target_start < cursor_samples:
+            previous_end = cursor_samples / SAMPLE_RATE
             raise ValueError(
-                f"Audio overlap at {segment_id}: cue starts at frame {start_frame}, "
-                f"but the previous narration ends at frame "
-                f"{math.ceil(cursor_samples / SAMPLE_RATE * FPS)}."
+                f"{episode_id}: overlap before '{segment_id}'. "
+                f"This cue starts at {start_frame / FPS:.2f}s, but the previous "
+                f"speech ends at {previous_end:.2f}s "
+                f"({math.ceil(cursor_samples / SAMPLE_RATE * FPS)} frames). "
+                "Shorten the previous cue or revise the visual cue timing."
             )
 
         silence_samples = target_start - cursor_samples
         if silence_samples:
             audio_parts.append(bytes(silence_samples * CHANNELS * SAMPLE_WIDTH))
 
-        print(f"[{episode_id}] Generating segment '{segment_id}' with voice '{voice}'...")
-        raw_path = WORK_DIR / episode_id / f"{segment_id}.wav"
-        pcm = generate_segment(text, voice, raw_path)
+        pcm = cached_segment(episode_id, segment_id, text, voice)
         duration_samples = len(pcm) // (CHANNELS * SAMPLE_WIDTH)
         if duration_samples <= 0:
             raise RuntimeError(f"Empty generated speech for segment: {segment_id}")
 
+        speech_end_samples = target_start + duration_samples
+        next_start_frame = (
+            segments[index + 1]["start_frame"]
+            if index + 1 < len(segments)
+            else DURATION_FRAMES
+        )
+        next_start_samples = round(next_start_frame / FPS * SAMPLE_RATE)
+        if speech_end_samples > next_start_samples:
+            actual_seconds = duration_samples / SAMPLE_RATE
+            available_seconds = (next_start_samples - target_start) / SAMPLE_RATE
+            raise ValueError(
+                f"{episode_id}: '{segment_id}' is {actual_seconds:.2f}s, "
+                f"but its visual slot is only {available_seconds:.2f}s "
+                f"(frames {start_frame}-{next_start_frame}). "
+                "Shorten this narration cue; audio is never time-stretched or truncated."
+            )
+
         audio_parts.append(pcm)
-        cursor_samples = target_start + duration_samples
+        cursor_samples = speech_end_samples
         end_frame = math.ceil(cursor_samples / SAMPLE_RATE * FPS)
         cue_data.append({
             "id": segment_id,
@@ -127,13 +167,19 @@ def generate_episode(episode_id: str, voice_override: str | None = None) -> None
             "durationSeconds": round(duration_samples / SAMPLE_RATE, 3),
             "durationFrames": math.ceil(duration_samples / SAMPLE_RATE * FPS),
             "endFrame": end_frame,
+            "availableUntilFrame": next_start_frame,
         })
+        print(
+            f"[{episode_id}] {segment_id}: {actual_seconds if False else duration_samples / SAMPLE_RATE:.2f}s "
+            f"speech; ends at frame {end_frame}; next cue at frame {next_start_frame}."
+        )
 
     total_samples = cursor_samples
-    if total_samples > DURATION_FRAMES / FPS * SAMPLE_RATE:
+    max_samples = round(DURATION_FRAMES / FPS * SAMPLE_RATE)
+    if total_samples > max_samples:
         raise ValueError(
             f"{episode_id}: narration is {total_samples / SAMPLE_RATE:.2f}s; "
-            "the composition limit is 15.00s. Revise the script; do not time-stretch."
+            "the composition limit is 15.00s. Shorten the final cue; do not time-stretch."
         )
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -199,7 +245,7 @@ def main() -> int:
         )
         for episode_id in episodes:
             generate_episode(episode_id, args.voice)
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError, wave.Error) as error:
         print(f"Audio generation failed: {error}", file=sys.stderr)
         return 1
     return 0
