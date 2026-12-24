@@ -4,7 +4,7 @@
   "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    { "id": "hook", "start_frame": 0, "text": "Time is not only measured. It is felt." },
+    { "id": "hook", "start_frame": 0, "text": "Time is measured. It is felt." },
     { "id": "reveal", "start_frame": 180, "text": "Every gear follows its own rule. Every rotation brings the mechanism closer to perfect balance." },
     { "id": "outro", "start_frame": 630, "text": "Chronos Zero. Precision, set in motion." }
   ]
