@@ -23,7 +23,7 @@ pnpm install
 uv sync
 ```
 
-The Python environment and audio dependencies are managed by uv through `pyproject.toml`. Do not create or activate a separate virtual environment manually, and do not install the audio requirements with pip.
+The Python environment and audio dependencies are managed by uv through `pyproject.toml`. Do not create or activate a separate virtual environment manually, and do not install the audio requirements with pip. The project pins `tokenizers==0.23.3` because Pocket TTS currently calls an API removed in `tokenizers` 1.0.0; do not remove this compatibility pin until Pocket TTS supports the new API.
 
 If Git Bash cannot find `uv`, install uv using the official Astral installation instructions, then reopen Git Bash.
 
