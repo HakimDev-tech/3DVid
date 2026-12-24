@@ -64,7 +64,7 @@ Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame
 ## Rendering pipeline
 
 - Every episode includes a frame-driven English title overlay with responsive safe-area spacing, a restrained lower-frame gradient, and a short entrance/exit animation.
-- The shared R3F canvas uses ACES Filmic tone mapping, sRGB output, soft shadow maps, and a studio HDR environment preset through Drei.
+- The shared R3F canvas uses ACES Filmic tone mapping, sRGB output, soft shadow maps, and a deterministic studio reflection rig built from Drei `Lightformer` panels. This avoids depending on a remote HDRI/CDN during normal renders. A local HDR/EXR can still be supplied through `environmentFile`.
 - A restrained post-processing stack applies highlight bloom, vignette, and fine image noise.
 - `src/core/StudioLighting.tsx` provides calibrated lighting presets for product, museum, cyber, and desert scenes.
 - `src/core/CinematicCamera.tsx` interpolates camera position from the Remotion frame index; it does not depend on wall-clock time.
@@ -73,7 +73,7 @@ Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame
 - Prefer glTF 2.0 metallic-roughness materials with base-color, normal, metallic-roughness, and occlusion maps. Use KTX2/Basis texture compression and Draco or Meshopt geometry compression for production assets.
 - Repeated geometry should use instancing when scene complexity warrants it. Keep shadow-casting lights and shadow-map resolution limited to the lights that materially affect the shot.
 
-The Drei `studio` environment preset is fetched from the Drei environment asset CDN. Rendering therefore needs network access on the first load unless the environment asset is cached or replaced with a locally hosted HDR/EXR file. To use a local environment, place an HDR/EXR file under `public/` and pass its public URL as the `environmentFile` prop to `StudioCanvas`. The repository currently provides the loader and rendering infrastructure, not finished external GLB models or a curated local HDRI library.
+Normal renders use the local procedural studio reflection rig and do not fetch the default Drei studio HDRI. To use a photographic HDRI, place an HDR/EXR file under `public/` and pass its public URL as the `environmentFile` prop to `StudioCanvas`. The repository currently provides the GLTF loader and rendering infrastructure, but does not yet contain imported photographic GLB hero assets or a curated local HDRI library.
 
 ### Asset production requirements
 
