@@ -59,10 +59,11 @@ Do not run `pnpm dev` for final production. The `dev` script is only for optiona
 
 ## Voice-over
 
-Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame-based start cue at 60 fps. Pocket TTS generates WAV files and JSON timing manifests under `public/audio/generated/`. The four episode compositions include their corresponding narration WAV as an audio layer. Generate the WAV files before rendering; generated audio files are local build assets and are intentionally excluded from Git.
+Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame-based start cue at 60 fps. `audio/validate_scripts.py` checks the four English source files, cue ordering, identifiers, duration bounds, voice metadata, and 24 kHz sample-rate declaration before generation. `pnpm audio:all` runs this validation before loading Pocket TTS. Pocket TTS generates WAV files and JSON timing manifests under `public/audio/generated/`. The four episode compositions include their corresponding narration WAV as an audio layer. Generate the WAV files before rendering; generated audio files are local build assets and are intentionally excluded from Git.
 
 ## Rendering pipeline
 
+- Every episode includes a frame-driven English title overlay with responsive safe-area spacing, a restrained lower-frame gradient, and a short entrance/exit animation.
 - The shared R3F canvas uses ACES Filmic tone mapping, sRGB output, soft shadow maps, and a studio HDR environment preset through Drei.
 - A restrained post-processing stack applies highlight bloom, vignette, and fine image noise.
 - `src/core/StudioLighting.tsx` provides calibrated lighting presets for product, museum, cyber, and desert scenes.
