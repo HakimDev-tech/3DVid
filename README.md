@@ -21,6 +21,7 @@ Run these commands in Git Bash from the cloned repository:
 corepack enable
 pnpm install
 uv sync
+pnpm assets:install
 ```
 
 The Python environment and audio dependencies are managed by uv through `pyproject.toml`. Do not create or activate a separate virtual environment manually, and do not install the audio requirements with pip. The project pins `tokenizers==0.23.3` because Pocket TTS currently calls an API removed in `tokenizers` 1.0.0; do not remove this compatibility pin until Pocket TTS supports the new API.
@@ -29,12 +30,13 @@ If Git Bash cannot find `uv`, install uv using the official Astral installation 
 
 ## Produce the videos directly
 
-Generate the narration files first, then render the MP4s. These commands do not start Remotion Studio:
+Install the pinned CC0 model/HDRI, generate narration, then render the MP4s. These commands do not start Remotion Studio:
 
 ```bash
 pnpm typecheck
+pnpm assets:install
 pnpm audio:all
-pnpm render:all
+pnpm render:all:formats
 ```
 
 The audio scripts use English narration. The landscape MP4 files are written to `out/`. To produce both landscape and portrait deliverables, use `pnpm render:all:formats`:
@@ -70,10 +72,12 @@ Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame
 - `src/core/CinematicCamera.tsx` interpolates camera position from the Remotion frame index; it does not depend on wall-clock time.
 - `src/materials/pbrPresets.ts` centralizes conservative physical material parameters for metals and architectural stone.
 - `src/core/AssetModel.tsx` provides a Suspense-aware loader for PBR glTF/GLB assets placed under `public/`; repeated instances clone the object hierarchy while sharing cached geometry and materials.
+- The Chronos Zero hero shot now loads the CC0 Pocket Watch model from Poly Haven, including its external PBR texture dependencies. A local 1K studio HDRI is installed alongside it and used for image-based lighting.
+- `scripts/fetch_assets.py` downloads the pinned model and HDRI through the official Poly Haven API, verifies published sizes and MD5 hashes, and writes a local asset manifest. The downloaded binaries are ignored by Git and are fetched by `pnpm assets:install`.
 - Prefer glTF 2.0 metallic-roughness materials with base-color, normal, metallic-roughness, and occlusion maps. Use KTX2/Basis texture compression and Draco or Meshopt geometry compression for production assets.
 - Repeated geometry should use instancing when scene complexity warrants it. Keep shadow-casting lights and shadow-map resolution limited to the lights that materially affect the shot.
 
-Normal renders use the local procedural studio reflection rig and do not fetch the default Drei studio HDRI. To use a photographic HDRI, place an HDR/EXR file under `public/` and pass its public URL as the `environmentFile` prop to `StudioCanvas`. The repository currently provides the GLTF loader and rendering infrastructure, but does not yet contain imported photographic GLB hero assets or a curated local HDRI library.
+Normal renders use the local procedural studio reflection rig and do not fetch the default Drei studio HDRI. To use a photographic HDRI, place an HDR/EXR file under `public/` and pass its public URL as the `environmentFile` prop to `StudioCanvas`. The repository now bootstraps one photographic hero model (the pocket watch) and one local studio HDRI. Pendulum Harmony, Anatomy of Encryption, and Stone Solstice still use procedural geometry; their dedicated photorealistic hero assets and environment references remain to be selected and integrated.
 
 ### Asset production requirements
 
@@ -83,7 +87,7 @@ Normal renders use the local procedural studio reflection rig and do not fetch t
 4. Place runtime assets in `public/models/` and reference them with `AssetModel`, for example `src="/models/watch.glb"`.
 5. Validate transmission, clearcoat, and shadow behavior under the actual HDR environment; avoid using metalness as a substitute for a correct material.
 
-The four current pilot scenes still contain mostly procedural primitives. The shared renderer and asset loader are production foundations, not a claim that photorealistic source models and texture sets have already been created.
+Three of the four pilot scenes still contain mostly procedural primitives. Chronos Zero has a real CC0 PBR hero model, but its exploded mechanical details remain procedural. The shared renderer and asset loader are production foundations; the project is not yet a fully photorealistic four-episode production.
 
 ## Composition profiles
 
@@ -105,6 +109,12 @@ Each pilot is registered in landscape (1920×1080) and portrait (1080×1920), at
 - `audio/scripts`: English voice-over scripts and frame cues.
 - `audio`: Pocket TTS generation pipeline.
 - `public/audio/generated`: local WAV files and timing manifests (not versioned).
+
+## Asset credits and licenses
+
+- Pocket Watch model: PierreB3D via [Poly Haven](https://polyhaven.com/a/pocket_watch), CC0 1.0.
+- Studio Small 03 HDRI: [Poly Haven](https://polyhaven.com), CC0 1.0.
+- Poly Haven assets are CC0. The project credits Poly Haven as the source of the downloaded assets.
 
 ## Production caveats
 
