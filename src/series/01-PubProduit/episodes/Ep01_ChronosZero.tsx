@@ -1,26 +1,15 @@
 import React from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
 import { MeshPhysicalMaterial } from 'three';
+import { PBR_PRESETS } from '../../../materials/pbrPresets';
 import { StudioCanvas } from '../../../core/StudioCanvas';
 import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
 
-const gold = new MeshPhysicalMaterial({
-  color: '#b98248',
-  metalness: 0.92,
-  roughness: 0.27,
-  clearcoat: 0.8,
-  clearcoatRoughness: 0.22,
-});
-const steel = new MeshPhysicalMaterial({
-  color: '#9da7b2',
-  metalness: 0.95,
-  roughness: 0.24,
-  clearcoat: 0.65,
-  clearcoatRoughness: 0.2,
-});
-const darkSteel = new MeshPhysicalMaterial({ color: '#30343a', metalness: 0.88, roughness: 0.32 });
+const gold = new MeshPhysicalMaterial(PBR_PRESETS.polishedGold);
+const steel = new MeshPhysicalMaterial(PBR_PRESETS.brushedSteel);
+const darkSteel = new MeshPhysicalMaterial(PBR_PRESETS.darkAnodizedAluminium);
 
 const WatchMechanism: React.FC<{ frame: number }> = ({ frame }) => {
   const reveal = interpolate(frame, [240, 540], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
