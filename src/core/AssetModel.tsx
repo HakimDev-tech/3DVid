@@ -1,4 +1,5 @@
 import React, { Suspense, useMemo } from 'react';
+import { staticFile } from 'remotion';
 import { useGLTF } from '@react-three/drei';
 import type { ThreeElements } from '@react-three/fiber';
 import { Mesh, type Object3D } from 'three';
@@ -6,7 +7,11 @@ import { Mesh, type Object3D } from 'three';
 type AssetModelProps = ThreeElements['group'] & { src: string };
 
 const LoadedModel: React.FC<AssetModelProps> = ({ src, ...props }) => {
-  const { scene } = useGLTF(src);
+  // Remotion serves files from public/ through staticFile(). Accept both
+  // "models/file.glb" and legacy "/models/file.glb" input paths.
+  const assetUrl = staticFile(src.replace(/^\/+/, ''));
+  const { scene } = useGLTF(assetUrl);
+
   // Each mounted instance needs its own Object3D hierarchy; geometries and
   // materials remain shared through the GLTF cache to avoid needless copies.
   const instance = useMemo(() => {
