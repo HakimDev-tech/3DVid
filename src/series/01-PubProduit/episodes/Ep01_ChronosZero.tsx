@@ -2,6 +2,7 @@ import React from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
 import { MeshPhysicalMaterial } from 'three';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
 
@@ -61,6 +62,7 @@ export const ChronosZero: React.FC = () => {
   return (
     <>
       <StudioCanvas>
+        <CinematicCamera frame={frame} from={[0.35, 0.3, 9]} to={[0.05, 0.15, 7.4]} target={[0, 0, 0]} />
         <StudioLighting preset="studio-luxury" />
         <WatchMechanism frame={frame} />
         <mesh position={[0, -2.5, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
