@@ -1,3 +1,4 @@
 pocket-tts
 numpy
 scipy
+tokenizers>=0.21,<1.0
