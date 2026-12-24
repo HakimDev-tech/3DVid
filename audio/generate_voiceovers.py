@@ -24,11 +24,20 @@ SUPPORTED_EPISODES = (
 )
 
 
-def generate_episode(model: TTSModel, voice_state: dict, episode_id: str) -> None:
+def generate_episode(model: TTSModel, episode_id: str, voice_override: str | None = None) -> None:
     script_path = SCRIPTS_DIR / f"{episode_id}.json"
     if not script_path.exists():
         raise FileNotFoundError(f"Unknown episode script: {script_path}")
     script = json.loads(script_path.read_text(encoding="utf-8"))
+    if script.get("language") != "en":
+        raise ValueError(f"Narration must be English: {script_path}")
+    if script.get("sample_rate", model.sample_rate) != model.sample_rate:
+        raise ValueError(
+            f"Script sample_rate ({script.get('sample_rate')}) does not match "
+            f"Pocket TTS ({model.sample_rate} Hz): {script_path}"
+        )
+    voice = voice_override or script.get("voice", "alba")
+    voice_state = model.get_state_for_audio_prompt(voice)
     segments = sorted(script["segments"], key=lambda item: item["start_frame"])
     if not segments:
         raise ValueError(f"No narration segments in {script_path}")
@@ -42,6 +51,8 @@ def generate_episode(model: TTSModel, voice_state: dict, episode_id: str) -> Non
         text = segment["text"].strip()
         if not text:
             raise ValueError(f"Empty narration segment: {segment['id']}")
+        if not 0 <= segment["start_frame"] < FPS * 15:
+            raise ValueError(f"Narration cue outside the 15-second composition: {segment['id']}")
         target_start = round(segment["start_frame"] / FPS * sample_rate)
         if target_start < cursor_samples:
             raise ValueError(
@@ -72,6 +83,11 @@ def generate_episode(model: TTSModel, voice_state: dict, episode_id: str) -> Non
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     output_path = OUTPUT_DIR / f"{episode_id}.wav"
     complete_audio = np.concatenate(audio_parts) if audio_parts else np.zeros(0, dtype=np.float32)
+    if len(complete_audio) > 15 * sample_rate:
+        raise ValueError(
+            f"Generated narration exceeds the 15-second composition: "
+            f"{len(complete_audio) / sample_rate:.2f}s"
+        )
     wavfile.write(output_path, sample_rate, complete_audio)
 
     manifest = {
@@ -79,7 +95,7 @@ def generate_episode(model: TTSModel, voice_state: dict, episode_id: str) -> Non
         "title": script.get("title", episode_id),
         "provider": "Kyutai Pocket TTS",
         "language": script.get("language", "en"),
-        "voice": script.get("voice", "alba"),
+        "voice": voice,
         "fps": FPS,
         "sampleRate": sample_rate,
         "durationSeconds": round(len(complete_audio) / sample_rate, 3),
@@ -108,13 +124,8 @@ def main() -> int:
     try:
         print("Loading Pocket TTS English model on the local machine...")
         model = TTSModel.load_model(language="english")
-        first_script = json.loads(
-            (SCRIPTS_DIR / f"{episodes[0]}.json").read_text(encoding="utf-8")
-        )
-        voice = args.voice or first_script.get("voice", "alba")
-        voice_state = model.get_state_for_audio_prompt(voice)
         for episode_id in episodes:
-            generate_episode(model, voice_state, episode_id)
+            generate_episode(model, episode_id, args.voice)
     except Exception as error:
         print(f"Audio generation failed: {error}", file=sys.stderr)
         return 1
