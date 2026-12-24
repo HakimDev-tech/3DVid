@@ -6,11 +6,12 @@ A deterministic Remotion + React Three Fiber studio for producing procedural 3D 
 
 - Node.js 20+
 - pnpm 10+
-- Python 3.10–3.14
+- uv (Python package and environment manager)
+- Python 3.10–3.14 managed by uv
 - Chromium/WebGL-capable environment
 - Kyutai Pocket TTS for local English narration
 
-Video rendering runs locally through the Remotion CLI. Remotion Studio is not required for production. Pocket TTS generates local WAV files that are included in the final MP4 renders.
+All audience-facing content is in English: narration, titles, on-screen text, subtitles, and episode scripts. Project instructions may be discussed in other languages.
 
 ## Setup — Git Bash (Windows)
 
@@ -19,13 +20,12 @@ Run these commands in Git Bash from the cloned repository:
 ```bash
 corepack enable
 pnpm install
-python -m venv .venv
-source .venv/Scripts/activate
-python -m pip install --upgrade pip
-python -m pip install -r audio/requirements.txt
+uv sync
 ```
 
-If Git Bash cannot find Python, install Python and ensure the Python runtime is available in PATH, then reopen Git Bash.
+The Python environment and audio dependencies are managed by uv through `pyproject.toml`. Do not create or activate a separate virtual environment manually, and do not install the audio requirements with pip.
+
+If Git Bash cannot find `uv`, install uv using the official Astral installation instructions, then reopen Git Bash.
 
 ## Produce the videos directly
 
@@ -37,7 +37,7 @@ pnpm audio:all
 pnpm render:all
 ```
 
-The four landscape MP4 files are written to `out/`:
+The audio scripts use English narration. The four landscape MP4 files are written to `out/`:
 
 - `out/chronos-zero.mp4`
 - `out/harmonie-pendules.mp4`
