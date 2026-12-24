@@ -15,3 +15,6 @@ venv/
 .mypy_cache/
 public/audio/generated/
 audio/.cache/
+public/models/
+public/environments/
+public/asset-manifest.json
