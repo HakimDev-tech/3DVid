@@ -22,6 +22,8 @@ SAMPLE_RATE = 24_000
 CHANNELS = 1
 SAMPLE_WIDTH = 2
 DURATION_FRAMES = 900
+# Keep a deliberate silence gap before every following visual cue and the composition end.
+SAFETY_MARGIN_SECONDS = 0.75
 SUPPORTED_EPISODES = (
     "chronos-zero",
     "harmonie-pendules",
@@ -166,10 +168,16 @@ def generate_episode(episode_id: str, voice_override: str | None = None) -> None
             DURATION_FRAMES / FPS * SAMPLE_RATE
         ):
             errors.append(f"{cue['id']}: cue frame is outside the 15-second composition")
-        if cue["startSamples"] + cue["durationSamples"] > cue["nextStartSamples"]:
+        safe_end_samples = cue["nextStartSamples"] - round(
+            SAFETY_MARGIN_SECONDS * SAMPLE_RATE
+        )
+        actual_end_samples = cue["startSamples"] + cue["durationSamples"]
+        if actual_end_samples > safe_end_samples:
+            remaining = max(0, cue["availableSeconds"] - cue["durationSeconds"])
             errors.append(
-                f"{cue['id']} is {cue['durationSeconds']:.2f}s, but its visual slot is "
-                f"only {cue['availableSeconds']:.2f}s "
+                f"{cue['id']} is {cue['durationSeconds']:.2f}s in a "
+                f"{cue['availableSeconds']:.2f}s slot, leaving {remaining:.2f}s "
+                f"silence; at least {SAFETY_MARGIN_SECONDS:.2f}s is required "
                 f"(frames {cue['startFrame']}-{cue['nextStartFrame']}; "
                 f"speech ends at frame {cue['endFrame']})."
             )
