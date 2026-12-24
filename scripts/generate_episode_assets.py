@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import numpy as np
+from PIL import Image
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,9 +13,24 @@ OUT = ROOT / "public" / "models"
 OUT.mkdir(parents=True, exist_ok=True)
 
 def mat(name, rgb, metal=0.0, rough=.5):
-    return trimesh.visual.material.PBRMaterial(name=name, baseColorFactor=[*rgb,255], metallicFactor=metal, roughnessFactor=rough)
+    # Deterministic, tileable-frequency micro-variation for brushed metal and mineral surfaces.
+    rng = np.random.default_rng(sum(ord(ch) for ch in name))
+    y, x = np.mgrid[0:256, 0:256]
+    fine = rng.normal(0, 5.0, (256, 256))
+    lower = name.lower()
+    if any(k in lower for k in ["stone", "limestone", "travertine", "basalt"]):
+        pattern = 9*np.sin(y/13.0 + 1.7*np.sin(x/31.0)) + 4*np.sin(x/8.0)
+    elif any(k in lower for k in ["titanium", "brass", "bronze", "gold"]):
+        pattern = 8*np.sin(y/2.4) + 2*np.sin(y/0.7)
+    else:
+        pattern = 5*np.sin(x/3.0) * np.sin(y/4.0)
+    gray = np.clip(232 + pattern + fine, 175, 255).astype(np.uint8)
+    texture = Image.fromarray(np.stack([gray, gray, gray], axis=-1), mode="RGB")
+    return trimesh.visual.material.PBRMaterial(name=name, baseColorFactor=[*rgb,255], metallicFactor=metal, roughnessFactor=rough, baseColorTexture=texture)
 def add(s, mesh, name, material):
-    mesh.visual = trimesh.visual.TextureVisuals(material=material)
+    # World-space planar UVs preserve a consistent subtle micro-surface texture across meshes.
+    uv = np.asarray(mesh.vertices)[:, [0, 2]] * 0.8
+    mesh.visual = trimesh.visual.TextureVisuals(uv=uv, material=material)
     s.add_geometry(mesh, geom_name=name, node_name=name)
 def box(size, pos):
     m=trimesh.creation.box(extents=size); m.apply_translation(pos); return m
