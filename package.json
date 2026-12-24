@@ -12,7 +12,7 @@
     "render:ep1-archi": "remotion render src/index.ts Ep01SolsticePierreLandscape out/solstice-pierre.mp4",
     "render:all": "pnpm render:ep1-pub && pnpm render:ep1-physique && pnpm render:ep1-cyber && pnpm render:ep1-archi",
     "audio:install": "uv sync",
-    "audio:all": "uv run python audio/generate_voiceovers.py --all",
+    "audio:all": "pnpm audio:validate && uv run python audio/generate_voiceovers.py --all",
     "audio:chronos": "uv run python audio/generate_voiceovers.py --episode chronos-zero",
     "audio:pendules": "uv run python audio/generate_voiceovers.py --episode harmonie-pendules",
     "audio:cyber": "uv run python audio/generate_voiceovers.py --episode anatomie-chiffrement",
@@ -23,7 +23,8 @@
     "render:ep1-cyber:portrait": "remotion render src/index.ts Ep01AnatomieChiffrementPortrait out/anatomie-chiffrement-portrait.mp4",
     "render:ep1-archi:portrait": "remotion render src/index.ts Ep01SolsticePierrePortrait out/solstice-pierre-portrait.mp4",
     "render:all:portrait": "pnpm render:ep1-pub:portrait && pnpm render:ep1-physique:portrait && pnpm render:ep1-cyber:portrait && pnpm render:ep1-archi:portrait",
-    "render:all:formats": "pnpm render:all && pnpm render:all:portrait"
+    "render:all:formats": "pnpm render:all && pnpm render:all:portrait",
+    "audio:validate": "uv run python audio/validate_scripts.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.7",
