@@ -11,12 +11,12 @@
     "render:ep1-cyber": "remotion render src/index.ts Ep01AnatomieChiffrementLandscape out/anatomie-chiffrement.mp4",
     "render:ep1-archi": "remotion render src/index.ts Ep01SolsticePierreLandscape out/solstice-pierre.mp4",
     "render:all": "pnpm render:ep1-pub && pnpm render:ep1-physique && pnpm render:ep1-cyber && pnpm render:ep1-archi",
-    "audio:install": "python -m pip install -r audio/requirements.txt",
-    "audio:all": "python audio/generate_voiceovers.py --all",
-    "audio:chronos": "python audio/generate_voiceovers.py --episode chronos-zero",
-    "audio:pendules": "python audio/generate_voiceovers.py --episode harmonie-pendules",
-    "audio:cyber": "python audio/generate_voiceovers.py --episode anatomie-chiffrement",
-    "audio:solstice": "python audio/generate_voiceovers.py --episode solstice-pierre",
+    "audio:install": "uv sync",
+    "audio:all": "uv run python audio/generate_voiceovers.py --all",
+    "audio:chronos": "uv run python audio/generate_voiceovers.py --episode chronos-zero",
+    "audio:pendules": "uv run python audio/generate_voiceovers.py --episode harmonie-pendules",
+    "audio:cyber": "uv run python audio/generate_voiceovers.py --episode anatomie-chiffrement",
+    "audio:solstice": "uv run python audio/generate_voiceovers.py --episode solstice-pierre",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
