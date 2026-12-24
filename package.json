@@ -24,7 +24,8 @@
     "render:ep1-archi:portrait": "remotion render src/index.ts Ep01SolsticePierrePortrait out/solstice-pierre-portrait.mp4",
     "render:all:portrait": "pnpm render:ep1-pub:portrait && pnpm render:ep1-physique:portrait && pnpm render:ep1-cyber:portrait && pnpm render:ep1-archi:portrait",
     "render:all:formats": "pnpm render:all && pnpm render:all:portrait",
-    "audio:validate": "uv run python audio/validate_scripts.py"
+    "audio:validate": "uv run python audio/validate_scripts.py",
+    "assets:install": "uv run python scripts/fetch_assets.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.7",
