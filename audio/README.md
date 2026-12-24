@@ -22,10 +22,9 @@ Depuis la racine :
 
 ```bash
 pnpm install
-uv sync
 ```
 
-`uv sync` installe uniquement les outils de génération des assets 3D. Il n'installe pas Pocket TTS dans le `.venv` du projet. La première génération audio télécharge Pocket TTS et son modèle dans le cache uv isolé.
+Les commandes de production ne créent pas de `.venv` dans le dépôt. Les outils d'assets sont exécutés via `uv run --no-project`; Pocket TTS est téléchargé dans le cache uv isolé lors de la première génération.
 
 ## Génération
 
@@ -48,7 +47,7 @@ Les WAV sont des artefacts locaux ignorés par Git. Les manifestes conservent le
 
 ## Environnement virtuel
 
-Aucune activation manuelle de `.venv` n'est nécessaire. Les commandes audio utilisent `uv run --no-project --python 3.14` pour exécuter l'orchestrateur hors de l'environnement du projet, puis `uvx` pour isoler Pocket TTS.
+Aucune activation ou création de `.venv` n'est nécessaire dans le flux standard. Les commandes audio utilisent `uv run --no-project --python 3.14` pour exécuter l'orchestrateur sans environnement projet, puis `uvx` pour isoler Pocket TTS. La commande `pnpm assets:install` utilise également `uv run --no-project`.
 
 Si un ancien environnement est activé dans Git Bash, quitte-le avec :
 
