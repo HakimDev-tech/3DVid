@@ -113,5 +113,5 @@ def main():
             "mesh_count": len(check.geometry),
             "triangle_count": sum(len(m.faces) for m in check.geometry.values()),
         })
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 if __name__=="__main__": main()
