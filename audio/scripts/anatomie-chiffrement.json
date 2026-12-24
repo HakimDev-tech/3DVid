@@ -1,0 +1,23 @@
+{
+  "title": "Anatomie du chiffrement — L'invisible en couches",
+  "language": "fr",
+  "voice": "estelle",
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "hook",
+      "start_frame": 0,
+      "text": "Un message traverse le réseau. Mais qui peut réellement le lire ?"
+    },
+    {
+      "id": "explain",
+      "start_frame": 210,
+      "text": "Le chiffrement transforme une information lisible en données inintelligibles sans la clé appropriée. Les opérations s'enchaînent, les couches se referment, et le secret reste protégé."
+    },
+    {
+      "id": "outro",
+      "start_frame": 690,
+      "text": "La sécurité n'est pas de cacher le message. C'est de contrôler qui peut le déchiffrer."
+    }
+  ]
+}
