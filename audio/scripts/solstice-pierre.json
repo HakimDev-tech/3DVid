@@ -5,7 +5,7 @@
   "sample_rate": 24000,
   "segments": [
     { "id": "hook", "start_frame": 0, "text": "The stone remains. Light transforms everything." },
-    { "id": "explain", "start_frame": 180, "text": "As the solstice unfolds, sunlight glides across the edges, reveals the textures, and reshapes the space. Architecture becomes an instrument for measuring the passage of the day." },
+    { "id": "explain", "start_frame": 180, "text": "As sunlight moves across the stone, edges and textures reshape the space, turning architecture into a record of the day." },
     { "id": "outro", "start_frame": 630, "text": "One moment of light. A geometry that makes it eternal." }
   ]
 }
