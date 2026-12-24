@@ -6,6 +6,7 @@ import { StudioCanvas } from '../../../core/StudioCanvas';
 import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
+import { HudOverlay } from '../../../core/HudOverlay';
 
 const gold = new MeshPhysicalMaterial(PBR_PRESETS.polishedGold);
 const steel = new MeshPhysicalMaterial(PBR_PRESETS.brushedSteel);
@@ -59,6 +60,7 @@ export const ChronosZero: React.FC = () => {
           <meshPhysicalMaterial color="#111216" metalness={0.35} roughness={0.42} />
         </mesh>
       </StudioCanvas>
+      <HudOverlay title="CHRONOS ZERO" subtitle="PRECISION IN MOTION" />
       <NarrationAudio src="audio/generated/chronos-zero.wav" enabled />
     </>
   );
