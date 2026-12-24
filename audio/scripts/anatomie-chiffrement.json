@@ -7,17 +7,17 @@
     {
       "id": "hook",
       "start_frame": 0,
-      "text": "Un message traverse le réseau. Mais qui peut réellement le lire ?"
+      "text": "Un message traverse le réseau. Qui peut réellement le lire ?"
     },
     {
       "id": "explain",
-      "start_frame": 180,
-      "text": "Le chiffrement transforme une information lisible en données inintelligibles sans la clé appropriée. Les opérations s'enchaînent, les couches se referment, et le secret reste protégé."
+      "start_frame": 240,
+      "text": "Le chiffrement rend les données illisibles sans la clé. Chaque couche protège le secret pendant son trajet."
     },
     {
       "id": "outro",
-      "start_frame": 630,
-      "text": "La sécurité n'est pas de cacher le message. C'est de contrôler qui peut le déchiffrer."
+      "start_frame": 720,
+      "text": "La sécurité contrôle qui peut déchiffrer le message."
     }
   ]
 }
