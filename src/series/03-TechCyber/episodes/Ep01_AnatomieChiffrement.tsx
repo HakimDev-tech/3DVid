@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
 
 const CipherCore: React.FC<{ frame: number }> = ({ frame }) => <group rotation={[0.2, frame * 0.003, 0.1]}>
@@ -17,9 +18,7 @@ export const AnatomieChiffrement: React.FC = () => {
     <StudioCanvas>
       <color attach="background" args={['#03080d']} />
       <fog attach="fog" args={['#03080d', 7, 18]} />
-      <ambientLight intensity={0.25} />
-      <pointLight position={[3, 3, 4]} intensity={95} color="#00d9ee" />
-      <pointLight position={[-4, -2, -3]} intensity={75} color="#ff9d35" />
+      <StudioLighting preset="cyber-dark" />
       <CipherCore frame={frame} />
       {Array.from({ length: 18 }, (_, i) => (
         <mesh key={i} position={[Math.sin(i * 12.3) * 3.5, Math.cos(i * 8.1) * 2.5, -2 - (i % 4)]}>
