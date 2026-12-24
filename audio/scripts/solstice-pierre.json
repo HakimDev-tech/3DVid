@@ -5,7 +5,7 @@
   "sample_rate": 24000,
   "segments": [
     { "id": "hook", "start_frame": 0, "text": "The stone remains. Light transforms everything." },
-    { "id": "explain", "start_frame": 180, "text": "As sunlight moves across the stone, edges and textures reshape the space, turning architecture into a record of the day." },
-    { "id": "outro", "start_frame": 630, "text": "One moment of light. A geometry that makes it eternal." }
+    { "id": "explain", "start_frame": 180, "text": "Sunlight moves across stone, reshaping edges and textures. Architecture becomes a record of the passing day." },
+    { "id": "outro", "start_frame": 630, "text": "Light turns a moment into eternity." }
   ]
 }
