@@ -1,0 +1,23 @@
+{
+  "title": "Harmonie des pendules — Le rythme du chaos",
+  "language": "fr",
+  "voice": "estelle",
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "hook",
+      "start_frame": 0,
+      "text": "Un mouvement simple. Une multitude de trajectoires."
+    },
+    {
+      "id": "explain",
+      "start_frame": 210,
+      "text": "Lâchés ensemble, ces pendules suivent chacun leur propre période. Peu à peu, leurs oscillations se désynchronisent et dessinent un motif vivant."
+    },
+    {
+      "id": "outro",
+      "start_frame": 660,
+      "text": "L'ordre et le désordre ne sont parfois qu'une question de rythme."
+    }
+  ]
+}
