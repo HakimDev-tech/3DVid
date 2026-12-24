@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
 
@@ -21,7 +22,7 @@ const Observatory: React.FC<{ frame: number }> = ({ frame }) => <group rotation=
 export const SolsticePierre: React.FC = () => {
   const frame = useCurrentFrame();
   return <>
-    <StudioCanvas><color attach="background" args={['#c5a477']} /><fog attach="fog" args={['#c5a477', 8, 22]} /><StudioLighting preset="desert-sun" /><Observatory frame={frame} /><mesh position={[0, -1.72, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#8e7655" roughness={0.9} /></mesh></StudioCanvas>
+    <StudioCanvas><CinematicCamera frame={frame} from={[7.5, 3.5, 9]} to={[6.3, 2.8, 7.8]} target={[0, 0, 0]} /><color attach="background" args={['#c5a477']} /><fog attach="fog" args={['#c5a477', 8, 22]} /><StudioLighting preset="desert-sun" /><Observatory frame={frame} /><mesh position={[0, -1.72, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#8e7655" roughness={0.9} /></mesh></StudioCanvas>
     <NarrationAudio src="audio/generated/solstice-pierre.wav" enabled />
   </>;
 };
