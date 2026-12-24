@@ -6,6 +6,6 @@
   "segments": [
     { "id": "hook", "start_frame": 0, "text": "One motion. Endless paths." },
     { "id": "explain", "start_frame": 180, "text": "Each pendulum has its own rhythm. As they drift out of sync, motion becomes an ever-changing pattern." },
-    { "id": "outro", "start_frame": 630, "text": "Sometimes, order and chaos are separated by nothing more than rhythm." }
+    { "id": "outro", "start_frame": 630, "text": "Order and chaos differ by a single rhythm." }
   ]
 }
