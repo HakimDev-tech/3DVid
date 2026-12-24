@@ -19,7 +19,8 @@ USER_AGENT = (
 ASSETS = (
     {
         "id": "pocket_watch",
-        "kind": "model",
+        "kind": "gltf",
+        "asset_type": "model",
         "resolution": "1k",
         "folder": MODELS_DIR,
         "preferred_format": "gltf",
@@ -28,6 +29,7 @@ ASSETS = (
     {
         "id": "studio_small_03",
         "kind": "hdri",
+        "asset_type": "hdri",
         "resolution": "1k",
         "folder": ENV_DIR,
         "preferred_format": "hdr",
@@ -69,7 +71,7 @@ def install_asset(spec: dict) -> dict:
     metadata = json.loads(request_bytes(f"https://api.polyhaven.com/files/{asset_id}"))
     variants = metadata[spec["kind"]][spec["resolution"]]
 
-    if spec["kind"] == "model":
+    if spec["asset_type"] == "model":
         model_info = variants.get(spec["preferred_format"])
         if not model_info:
             raise ValueError(f"{asset_id} has no {spec['preferred_format']} file at {spec['resolution']}")
