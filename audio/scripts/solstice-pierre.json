@@ -1,0 +1,23 @@
+{
+  "title": "Solstice de pierre — La lumière comme matière",
+  "language": "fr",
+  "voice": "estelle",
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "hook",
+      "start_frame": 0,
+      "text": "La pierre demeure. La lumière, elle, transforme tout."
+    },
+    {
+      "id": "explain",
+      "start_frame": 210,
+      "text": "Au fil du solstice, le soleil glisse sur les arêtes, révèle les reliefs et redessine l'espace. L'architecture devient un instrument qui mesure le passage du jour."
+    },
+    {
+      "id": "outro",
+      "start_frame": 690,
+      "text": "Un instant de lumière. Une géométrie qui le rend éternel."
+    }
+  ]
+}
