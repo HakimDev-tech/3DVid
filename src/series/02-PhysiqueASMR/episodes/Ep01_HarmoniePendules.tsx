@@ -1,0 +1,21 @@
+import React from 'react';
+import { useCurrentFrame } from 'remotion';
+import { StudioCanvas } from '../../../core/StudioCanvas';
+
+const PendulumArray: React.FC<{ frame: number }> = ({ frame }) => <group>
+  {Array.from({ length: 24 }, (_, i) => {
+    const length = 1.2 + i * 0.025;
+    const phase = (frame / 60) * (1.1 + i * 0.035);
+    const angle = Math.sin(phase) * 0.62;
+    return <group key={i} position={[(i - 11.5) * 0.32, 2.1, 0]} rotation={[0, 0, angle]}>
+      <mesh position={[0, -length / 2, 0]}><cylinderGeometry args={[0.025, 0.025, length, 16]} /><meshStandardMaterial color="#b88750" metalness={0.9} roughness={0.25} /></mesh>
+      <mesh position={[0, -length, 0]}><sphereGeometry args={[0.14, 32, 24]} /><meshPhysicalMaterial color="#d5e5ed" metalness={0.25} roughness={0.08} transmission={0.35} thickness={0.6} /></mesh>
+      <mesh position={[0, -length, 0]}><sphereGeometry args={[0.065, 24, 16]} /><meshPhysicalMaterial color="#c8954d" metalness={0.9} roughness={0.2} /></mesh>
+    </group>;
+  })}
+</group>;
+
+export const HarmoniePendules: React.FC = () => {
+  const frame = useCurrentFrame();
+  return <StudioCanvas><color attach="background" args={['#101216']} /><ambientLight intensity={0.65} /><directionalLight position={[2, 6, 4]} intensity={3} castShadow /><spotLight position={[-5, 4, 2]} intensity={70} color="#f2d4a0" /><PendulumArray frame={frame} /><mesh position={[0, 2.25, 0]}><boxGeometry args={[8.2, 0.16, 0.55]} /><meshStandardMaterial color="#292d31" metalness={0.8} roughness={0.28} /></mesh><mesh position={[0, -0.35, -0.5]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[10, 5]} /><meshStandardMaterial color="#27231e" roughness={0.62} /></mesh></StudioCanvas>;
+};
