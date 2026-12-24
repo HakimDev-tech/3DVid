@@ -6,6 +6,6 @@
   "segments": [
     { "id": "hook", "start_frame": 0, "text": "A message crosses the network. Who reads it?" },
     { "id": "explain", "start_frame": 240, "text": "Encryption makes data unreadable without the key. Each layer protects the secret as it travels." },
-    { "id": "outro", "start_frame": 720, "text": "Only the key can reveal the message." }
+    { "id": "outro", "start_frame": 720, "text": "The key reveals the message." }
   ]
 }
