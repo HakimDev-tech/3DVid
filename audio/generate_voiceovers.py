@@ -169,9 +169,10 @@ def generate_episode(episode_id: str, voice_override: str | None = None) -> None
             "endFrame": end_frame,
             "availableUntilFrame": next_start_frame,
         })
+        duration_seconds = duration_samples / SAMPLE_RATE
         print(
-            f"[{episode_id}] {segment_id}: {actual_seconds if False else duration_samples / SAMPLE_RATE:.2f}s "
-            f"speech; ends at frame {end_frame}; next cue at frame {next_start_frame}."
+            f"[{episode_id}] {segment_id}: {duration_seconds:.2f}s speech; "
+            f"ends at frame {end_frame}; next cue at frame {next_start_frame}."
         )
 
     total_samples = cursor_samples
