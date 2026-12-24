@@ -1,14 +1,22 @@
 {
   "name": "3dvid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.12.1",
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "render:ep1-pub": "remotion render src/index.ts Ep01ChronosZeroLandscape out/chronos-zero.mp4",
     "render:ep1-physique": "remotion render src/index.ts Ep01HarmoniePendulesLandscape out/harmonie-pendules.mp4",
     "render:ep1-cyber": "remotion render src/index.ts Ep01AnatomieChiffrementLandscape out/anatomie-chiffrement.mp4",
     "render:ep1-archi": "remotion render src/index.ts Ep01SolsticePierreLandscape out/solstice-pierre.mp4",
+    "render:all": "pnpm render:ep1-pub && pnpm render:ep1-physique && pnpm render:ep1-cyber && pnpm render:ep1-archi",
+    "audio:install": "python -m pip install -r audio/requirements.txt",
+    "audio:all": "python audio/generate_voiceovers.py --all",
+    "audio:chronos": "python audio/generate_voiceovers.py --episode chronos-zero",
+    "audio:pendules": "python audio/generate_voiceovers.py --episode harmonie-pendules",
+    "audio:cyber": "python audio/generate_voiceovers.py --episode anatomie-chiffrement",
+    "audio:solstice": "python audio/generate_voiceovers.py --episode solstice-pierre",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
