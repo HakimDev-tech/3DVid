@@ -1,4 +1,3 @@
-pocket-tts
-numpy
-scipy
-tokenizers>=0.21,<1.0
+# Pocket TTS is provisioned per run through uvx:
+# uvx --python 3.14 --with tokenizers==0.23.3 pocket-tts generate ...
+# Do not install these dependencies into the 3DVid project environment.
