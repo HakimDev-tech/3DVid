@@ -23,9 +23,11 @@
     "render:ep1-cyber:portrait": "remotion render src/index.ts Ep01AnatomieChiffrementPortrait out/anatomie-chiffrement-portrait.mp4",
     "render:ep1-archi:portrait": "remotion render src/index.ts Ep01SolsticePierrePortrait out/solstice-pierre-portrait.mp4",
     "render:all:portrait": "pnpm render:ep1-pub:portrait && pnpm render:ep1-physique:portrait && pnpm render:ep1-cyber:portrait && pnpm render:ep1-archi:portrait",
-    "render:all:formats": "pnpm render:all && pnpm render:all:portrait",
+    "render:all:formats": "pnpm assets:install && pnpm audio:all && pnpm render:all:raw && pnpm render:all:portrait:raw",
     "audio:validate": "uv run python audio/validate_scripts.py",
-    "assets:install": "uv run python scripts/fetch_assets.py"
+    "assets:install": "uv run python scripts/fetch_assets.py",
+    "render:all:raw": "pnpm render:ep1-pub && pnpm render:ep1-physique && pnpm render:ep1-cyber && pnpm render:ep1-archi",
+    "render:all:portrait:raw": "pnpm render:ep1-pub:portrait && pnpm render:ep1-physique:portrait && pnpm render:ep1-cyber:portrait && pnpm render:ep1-archi:portrait"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.7",
