@@ -37,12 +37,14 @@ pnpm audio:all
 pnpm render:all
 ```
 
-The audio scripts use English narration. The four landscape MP4 files are written to `out/`:
+The audio scripts use English narration. The landscape MP4 files are written to `out/`. To produce both landscape and portrait deliverables, use `pnpm render:all:formats`:
 
 - `out/chronos-zero.mp4`
 - `out/harmonie-pendules.mp4`
 - `out/anatomie-chiffrement.mp4`
 - `out/solstice-pierre.mp4`
+
+Portrait variants are written with the `-portrait.mp4` suffix.
 
 To render only one episode:
 
@@ -64,11 +66,23 @@ Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame
 - The shared R3F canvas uses ACES Filmic tone mapping, sRGB output, soft shadow maps, and a studio HDR environment preset through Drei.
 - A restrained post-processing stack applies highlight bloom, vignette, and fine image noise.
 - `src/core/StudioLighting.tsx` provides calibrated lighting presets for product, museum, cyber, and desert scenes.
-- `src/core/AssetModel.tsx` provides a Suspense-aware loader for PBR glTF/GLB assets placed under `public/`.
+- `src/core/CinematicCamera.tsx` interpolates camera position from the Remotion frame index; it does not depend on wall-clock time.
+- `src/materials/pbrPresets.ts` centralizes conservative physical material parameters for metals and architectural stone.
+- `src/core/AssetModel.tsx` provides a Suspense-aware loader for PBR glTF/GLB assets placed under `public/`; repeated instances clone the object hierarchy while sharing cached geometry and materials.
 - Prefer glTF 2.0 metallic-roughness materials with base-color, normal, metallic-roughness, and occlusion maps. Use KTX2/Basis texture compression and Draco or Meshopt geometry compression for production assets.
 - Repeated geometry should use instancing when scene complexity warrants it. Keep shadow-casting lights and shadow-map resolution limited to the lights that materially affect the shot.
 
-The Drei `studio` environment preset is fetched from the Drei environment asset CDN. Rendering therefore needs network access on the first load unless the environment asset is cached or replaced with a locally hosted HDR/EXR file. The repository currently provides the loader and rendering infrastructure, not finished external GLB models or a curated local HDRI library.
+The Drei `studio` environment preset is fetched from the Drei environment asset CDN. Rendering therefore needs network access on the first load unless the environment asset is cached or replaced with a locally hosted HDR/EXR file. To use a local environment, place an HDR/EXR file under `public/` and pass its public URL as the `environmentFile` prop to `StudioCanvas`. The repository currently provides the loader and rendering infrastructure, not finished external GLB models or a curated local HDRI library.
+
+### Asset production requirements
+
+1. Model in Blender with real-world scale, applied transforms, clean normals, and sensible topology.
+2. Author glTF 2.0 metallic-roughness materials. Keep base color in sRGB; keep normal, roughness/metalness, and occlusion data in linear space.
+3. Pack the delivery as `.glb` where practical. Compress textures with KTX2/Basis and geometry with Meshopt or Draco before committing large assets.
+4. Place runtime assets in `public/models/` and reference them with `AssetModel`, for example `src="/models/watch.glb"`.
+5. Validate transmission, clearcoat, and shadow behavior under the actual HDR environment; avoid using metalness as a substitute for a correct material.
+
+The four current pilot scenes still contain mostly procedural primitives. The shared renderer and asset loader are production foundations, not a claim that photorealistic source models and texture sets have already been created.
 
 ## Composition profiles
 
@@ -84,6 +98,7 @@ Each pilot is registered in landscape (1920×1080) and portrait (1080×1920), at
 ## Architecture
 
 - `src/core`: reusable scene, lighting, camera, post-processing, narration, and math systems.
+- `.github/workflows/quality.yml`: GitHub Actions TypeScript check on pushes and pull requests.
 - `src/materials`: physically based material presets.
 - `src/series`: independent art directions, components, and pilot episodes.
 - `audio/scripts`: English voice-over scripts and frame cues.
