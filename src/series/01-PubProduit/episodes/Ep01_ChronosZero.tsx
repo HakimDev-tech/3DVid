@@ -1,7 +1,8 @@
 import React from 'react';
 import { useCurrentFrame, interpolate } from 'remotion';
-import { MeshPhysicalMaterial, TorusGeometry } from 'three';
+import { MeshPhysicalMaterial } from 'three';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { NarrationAudio } from '../../../core/NarrationAudio';
 
 const gold = new MeshPhysicalMaterial({ color: '#b98248', metalness: 0.92, roughness: 0.24, clearcoat: 1 });
 const steel = new MeshPhysicalMaterial({ color: '#9da7b2', metalness: 0.95, roughness: 0.2, clearcoat: 0.8 });
@@ -29,5 +30,8 @@ const WatchMechanism: React.FC<{ frame: number }> = ({ frame }) => {
 
 export const ChronosZero: React.FC = () => {
   const frame = useCurrentFrame();
-  return <StudioCanvas><ambientLight intensity={0.35} /><spotLight position={[4, 7, 5]} intensity={180} angle={0.35} penumbra={0.7} castShadow /><pointLight position={[-4, 1, -3]} intensity={35} color="#8fc7ff" /><WatchMechanism frame={frame} /><mesh position={[0, -2.5, 0]} rotation={[-Math.PI / 2, 0, 0]}><cylinderGeometry args={[3.4, 3.6, 0.35, 96]} /><meshPhysicalMaterial color="#111216" metalness={0.35} roughness={0.3} /></mesh></StudioCanvas>;
+  return <>
+    <StudioCanvas><ambientLight intensity={0.35} /><spotLight position={[4, 7, 5]} intensity={180} angle={0.35} penumbra={0.7} castShadow /><pointLight position={[-4, 1, -3]} intensity={35} color="#8fc7ff" /><WatchMechanism frame={frame} /><mesh position={[0, -2.5, 0]} rotation={[-Math.PI / 2, 0, 0]}><cylinderGeometry args={[3.4, 3.6, 0.35, 96]} /><meshPhysicalMaterial color="#111216" metalness={0.35} roughness={0.3} /></mesh></StudioCanvas>
+    <NarrationAudio src="audio/generated/chronos-zero.wav" enabled />
+  </>;
 };
