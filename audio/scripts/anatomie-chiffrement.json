@@ -4,7 +4,7 @@
   "voice": "alba",
   "sample_rate": 24000,
   "segments": [
-    { "id": "hook", "start_frame": 0, "text": "A message travels across the network. Who can actually read it?" },
+    { "id": "hook", "start_frame": 0, "text": "A message crosses the network. Who can read it?" },
     { "id": "explain", "start_frame": 240, "text": "Encryption makes data unreadable without the key. Each layer protects the secret as it travels." },
     { "id": "outro", "start_frame": 720, "text": "Security determines who is allowed to decrypt the message." }
   ]
