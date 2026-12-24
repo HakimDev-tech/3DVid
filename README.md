@@ -1,6 +1,6 @@
 # 3DVid — Procedural 3D Video Studio
 
-A deterministic Remotion + React Three Fiber studio for producing procedural 3D videos locally. The project contains four pilot series: luxury product films, physical/kinetic studies, technology documentaries, and contemplative architecture.
+A deterministic Remotion + React Three Fiber studio for producing procedural 3D videos locally. The project contains four pilot series: luxury product films, physical and kinetic studies, technology documentaries, and contemplative architecture.
 
 ## Local toolchain
 
@@ -8,9 +8,9 @@ A deterministic Remotion + React Three Fiber studio for producing procedural 3D 
 - pnpm 10+
 - Python 3.10–3.14
 - Chromium/WebGL-capable environment
-- Pocket TTS (Kyutai) for local French narration
+- Kyutai Pocket TTS for local English narration
 
-Video rendering runs locally through the Remotion CLI. No Studio session is required for production. Pocket TTS generates local WAV files which are included in the final MP4 renders.
+Video rendering runs locally through the Remotion CLI. Remotion Studio is not required for production. Pocket TTS generates local WAV files that are included in the final MP4 renders.
 
 ## Setup — Git Bash (Windows)
 
@@ -25,11 +25,11 @@ python -m pip install --upgrade pip
 python -m pip install -r audio/requirements.txt
 ```
 
-If Git Bash cannot find Python, install Python and ensure the Python launcher/runtime is available in PATH, then reopen Git Bash.
+If Git Bash cannot find Python, install Python and ensure the Python runtime is available in PATH, then reopen Git Bash.
 
 ## Produce the videos directly
 
-First generate the narration files, then render the MP4s. These commands do not start Remotion Studio:
+Generate the narration files first, then render the MP4s. These commands do not start Remotion Studio:
 
 ```bash
 pnpm typecheck
@@ -57,7 +57,7 @@ Do not run `pnpm dev` for final production. The `dev` script is only for optiona
 
 ## Voice-over
 
-Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame-based start cue at 60 fps. Pocket TTS generates the WAV and a JSON timing manifest under `public/audio/generated/`. The four episode compositions include their corresponding narration WAV as an audio layer. Generate the WAVs before rendering; the generated audio files are local build assets and are intentionally excluded from Git.
+Narration scripts are stored in `audio/scripts/*.json`. Each segment has a frame-based start cue at 60 fps. Pocket TTS generates WAV files and JSON timing manifests under `public/audio/generated/`. The four episode compositions include their corresponding narration WAV as an audio layer. Generate the WAV files before rendering; generated audio files are local build assets and are intentionally excluded from Git.
 
 ## Composition profiles
 
@@ -72,12 +72,12 @@ Each pilot is registered in landscape (1920×1080) and portrait (1080×1920), at
 
 ## Architecture
 
-- `src/core`: reusable scene, lighting, camera, post-processing, narration and math systems.
+- `src/core`: reusable scene, lighting, camera, post-processing, narration, and math systems.
 - `src/materials`: physically based material presets.
-- `src/series`: independent art directions, components and pilot episodes.
-- `audio/scripts`: French voice-over scripts and frame cues.
+- `src/series`: independent art directions, components, and pilot episodes.
+- `audio/scripts`: English voice-over scripts and frame cues.
 - `audio`: Pocket TTS generation pipeline.
-- `public/audio/generated`: local WAV and timing manifests (not versioned).
+- `public/audio/generated`: local WAV files and timing manifests (not versioned).
 
 ## Production caveats
 
