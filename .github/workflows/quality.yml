@@ -20,6 +20,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Validate Python scripts
+        run: python -m py_compile audio/validate_scripts.py scripts/fetch_assets.py
       - name: Validate English narration scripts
         run: python audio/validate_scripts.py
       - name: Setup pnpm
