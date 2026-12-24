@@ -1,0 +1,23 @@
+{
+  "title": "Chronos Zero — La précision en mouvement",
+  "language": "fr",
+  "voice": "estelle",
+  "sample_rate": 24000,
+  "segments": [
+    {
+      "id": "hook",
+      "start_frame": 0,
+      "text": "Le temps ne se mesure pas seulement. Il se ressent."
+    },
+    {
+      "id": "reveal",
+      "start_frame": 210,
+      "text": "Chaque engrenage impose sa loi. Chaque rotation rapproche la mécanique de son point d'équilibre."
+    },
+    {
+      "id": "outro",
+      "start_frame": 630,
+      "text": "Chronos Zero. La précision, mise en mouvement."
+    }
+  ]
+}
