@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { StudioCanvas } from '../../../core/StudioCanvas';
+import { NarrationAudio } from '../../../core/NarrationAudio';
 
 const Observatory: React.FC<{ frame: number }> = ({ frame }) => <group rotation={[0, frame * 0.0007, 0]}>
   <mesh position={[0, -1.35, 0]}><cylinderGeometry args={[3.4, 3.8, 0.5, 96]} /><meshStandardMaterial color="#a58a63" roughness={0.78} /></mesh>
@@ -18,5 +19,8 @@ const Observatory: React.FC<{ frame: number }> = ({ frame }) => <group rotation=
 
 export const SolsticePierre: React.FC = () => {
   const frame = useCurrentFrame();
-  return <StudioCanvas><color attach="background" args={['#c5a477']} /><fog attach="fog" args={['#c5a477', 8, 22]} /><ambientLight intensity={0.75} /><directionalLight position={[-5, 8, 4]} intensity={3.5} castShadow /><pointLight position={[1, 4, -2]} intensity={35} color="#ffd18a" /><Observatory frame={frame} /><mesh position={[0, -1.72, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#8e7655" roughness={0.9} /></mesh></StudioCanvas>;
+  return <>
+    <StudioCanvas><color attach="background" args={['#c5a477']} /><fog attach="fog" args={['#c5a477', 8, 22]} /><ambientLight intensity={0.75} /><directionalLight position={[-5, 8, 4]} intensity={3.5} castShadow /><pointLight position={[1, 4, -2]} intensity={35} color="#ffd18a" /><Observatory frame={frame} /><mesh position={[0, -1.72, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#8e7655" roughness={0.9} /></mesh></StudioCanvas>
+    <NarrationAudio src="audio/generated/solstice-pierre.wav" enabled />
+  </>;
 };
