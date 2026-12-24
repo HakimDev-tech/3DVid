@@ -19,7 +19,6 @@ Run these commands in Git Bash from the cloned repository:
 \`\`\`bash
 corepack enable
 pnpm install
-uv sync
 pnpm assets:install
 \`\`\`
 
