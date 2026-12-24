@@ -5,6 +5,7 @@ import { StudioCanvas } from '../../../core/StudioCanvas';
 import { CinematicCamera } from '../../../core/CinematicCamera';
 import { StudioLighting } from '../../../core/StudioLighting';
 import { NarrationAudio } from '../../../core/NarrationAudio';
+import { HudOverlay } from '../../../core/HudOverlay';
 
 const CipherCore: React.FC<{ frame: number }> = ({ frame }) => <group rotation={[0.2, frame * 0.003, 0.1]}>
   {Array.from({ length: 10 }, (_, i) => <mesh key={i} rotation={[0, (i / 10) * Math.PI, 0]} position={[0, 0, 0]}>
@@ -36,6 +37,7 @@ export const AnatomieChiffrement: React.FC = () => {
       </Instances>
 
     </StudioCanvas>
+    <HudOverlay title="THE ANATOMY OF ENCRYPTION" subtitle="LAYERS OF THE INVISIBLE" />
     <NarrationAudio src="audio/generated/anatomie-chiffrement.wav" enabled />
   </>;
 };
