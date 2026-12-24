@@ -2,10 +2,15 @@ import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment } from '@react-three/drei';
 import type { ReactNode } from 'react';
-import { ACESFilmicToneMapping, SRGBColorSpace } from 'three';
+import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from 'three';
 import { PostProcessingStack } from './PostProcessingStack';
 
-export const StudioCanvas: React.FC<{ children: ReactNode }> = ({ children }) => (
+type StudioCanvasProps = {
+  children: ReactNode;
+  environmentFile?: string;
+};
+
+export const StudioCanvas: React.FC<StudioCanvasProps> = ({ children, environmentFile }) => (
   <Canvas
     shadows
     dpr={[1, 1.5]}
@@ -20,12 +25,16 @@ export const StudioCanvas: React.FC<{ children: ReactNode }> = ({ children }) =>
     camera={{ position: [0, 0, 8], fov: 38, near: 0.1, far: 100 }}
     onCreated={({ gl }) => {
       gl.shadowMap.enabled = true;
-      gl.shadowMap.type = 2;
+      gl.shadowMap.type = PCFSoftShadowMap;
     }}
   >
     <color attach="background" args={['#050507']} />
     <Suspense fallback={null}>
-      <Environment preset="studio" environmentIntensity={0.8} />
+      {environmentFile ? (
+        <Environment files={environmentFile} environmentIntensity={0.8} />
+      ) : (
+        <Environment preset="studio" environmentIntensity={0.8} />
+      )}
     </Suspense>
     {children}
     <PostProcessingStack />
