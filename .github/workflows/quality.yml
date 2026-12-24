@@ -27,7 +27,7 @@ jobs:
       - name: Validate English narration scripts
         run: python audio/validate_scripts.py
       - name: Generate and validate episode GLB assets
-        run: uv run --no-project --with trimesh python scripts/generate_episode_assets.py
+        run: uv run --no-project --with trimesh --with pillow python scripts/generate_episode_assets.py
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
