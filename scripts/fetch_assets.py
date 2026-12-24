@@ -81,7 +81,7 @@ def install_asset(spec: dict) -> dict:
             spec["folder"],
             f"{spec['output_name']}{extension}",
         )
-        dependencies = model_info.get("include", {})
+        dependencies = model_info.get("include") or {}
         for relative_name, dependency in dependencies.items():
             safe_name = Path(relative_name)
             if safe_name.is_absolute() or ".." in safe_name.parts:
