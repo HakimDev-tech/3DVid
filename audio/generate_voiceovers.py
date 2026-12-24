@@ -105,10 +105,8 @@ def generate_episode(episode_id: str, voice_override: str | None = None) -> None
     if not segments:
         raise ValueError(f"No narration segments in {script_path}")
 
-    audio_parts: list[bytes] = []
-    cue_data: list[dict] = []
-    cursor_samples = 0
-
+    # Synthesize/cache every cue first. Then report all timing failures in one pass.
+    prepared: list[dict] = []
     for index, segment in enumerate(segments):
         segment_id = segment["id"]
         text = segment["text"].strip()
@@ -116,64 +114,96 @@ def generate_episode(episode_id: str, voice_override: str | None = None) -> None
             raise ValueError(f"Empty narration segment: {segment_id}")
 
         start_frame = segment["start_frame"]
-        if not isinstance(start_frame, int) or isinstance(start_frame, bool) or not 0 <= start_frame < DURATION_FRAMES:
+        if (
+            not isinstance(start_frame, int)
+            or isinstance(start_frame, bool)
+            or not 0 <= start_frame < DURATION_FRAMES
+        ):
             raise ValueError(f"Invalid start_frame for {segment_id}: {start_frame}")
 
-        target_start = round(start_frame / FPS * SAMPLE_RATE)
-        if target_start < cursor_samples:
-            previous_end = cursor_samples / SAMPLE_RATE
+        next_start_frame = (
+            segments[index + 1]["start_frame"]
+            if index + 1 < len(segments)
+            else DURATION_FRAMES
+        )
+        if not isinstance(next_start_frame, int) or next_start_frame <= start_frame:
             raise ValueError(
-                f"{episode_id}: overlap before '{segment_id}'. "
-                f"This cue starts at {start_frame / FPS:.2f}s, but the previous "
-                f"speech ends at {previous_end:.2f}s "
-                f"({math.ceil(cursor_samples / SAMPLE_RATE * FPS)} frames). "
-                "Shorten the previous cue or revise the visual cue timing."
+                f"{episode_id}: cue '{segment_id}' has an invalid or non-increasing next cue frame."
             )
-
-        silence_samples = target_start - cursor_samples
-        if silence_samples:
-            audio_parts.append(bytes(silence_samples * CHANNELS * SAMPLE_WIDTH))
 
         pcm = cached_segment(episode_id, segment_id, text, voice)
         duration_samples = len(pcm) // (CHANNELS * SAMPLE_WIDTH)
         if duration_samples <= 0:
             raise RuntimeError(f"Empty generated speech for segment: {segment_id}")
 
-        speech_end_samples = target_start + duration_samples
-        next_start_frame = (
-            segments[index + 1]["start_frame"]
-            if index + 1 < len(segments)
-            else DURATION_FRAMES
-        )
-        next_start_samples = round(next_start_frame / FPS * SAMPLE_RATE)
-        if speech_end_samples > next_start_samples:
-            actual_seconds = duration_samples / SAMPLE_RATE
-            available_seconds = (next_start_samples - target_start) / SAMPLE_RATE
-            raise ValueError(
-                f"{episode_id}: '{segment_id}' is {actual_seconds:.2f}s, "
-                f"but its visual slot is only {available_seconds:.2f}s "
-                f"(frames {start_frame}-{next_start_frame}). "
-                "Shorten this narration cue; audio is never time-stretched or truncated."
-            )
+        start_samples = round(start_frame / FPS * SAMPLE_RATE)
+        next_samples = round(next_start_frame / FPS * SAMPLE_RATE)
+        duration_seconds = duration_samples / SAMPLE_RATE
+        available_seconds = (next_samples - start_samples) / SAMPLE_RATE
+        end_frame = math.ceil((start_samples + duration_samples) / SAMPLE_RATE * FPS)
 
-        audio_parts.append(pcm)
-        cursor_samples = speech_end_samples
-        end_frame = math.ceil(cursor_samples / SAMPLE_RATE * FPS)
-        cue_data.append({
+        prepared.append({
             "id": segment_id,
             "text": text,
             "startFrame": start_frame,
-            "startSeconds": round(target_start / SAMPLE_RATE, 3),
-            "durationSeconds": round(duration_samples / SAMPLE_RATE, 3),
-            "durationFrames": math.ceil(duration_samples / SAMPLE_RATE * FPS),
+            "startSamples": start_samples,
+            "nextStartFrame": next_start_frame,
+            "nextStartSamples": next_samples,
+            "pcm": pcm,
+            "durationSamples": duration_samples,
+            "durationSeconds": duration_seconds,
             "endFrame": end_frame,
-            "availableUntilFrame": next_start_frame,
+            "availableSeconds": available_seconds,
         })
-        duration_seconds = duration_samples / SAMPLE_RATE
+
+    errors: list[str] = []
+    for cue in prepared:
         print(
-            f"[{episode_id}] {segment_id}: {duration_seconds:.2f}s speech; "
-            f"ends at frame {end_frame}; next cue at frame {next_start_frame}."
+            f"[{episode_id}] {cue['id']}: {cue['durationSeconds']:.2f}s speech; "
+            f"ends at frame {cue['endFrame']}; next cue at frame {cue['nextStartFrame']}."
         )
+        if cue["startSamples"] < 0 or cue["nextStartSamples"] > round(
+            DURATION_FRAMES / FPS * SAMPLE_RATE
+        ):
+            errors.append(f"{cue['id']}: cue frame is outside the 15-second composition")
+        if cue["startSamples"] + cue["durationSamples"] > cue["nextStartSamples"]:
+            errors.append(
+                f"{cue['id']} is {cue['durationSeconds']:.2f}s, but its visual slot is "
+                f"only {cue['availableSeconds']:.2f}s "
+                f"(frames {cue['startFrame']}-{cue['nextStartFrame']}; "
+                f"speech ends at frame {cue['endFrame']})."
+            )
+
+    if errors:
+        details = "\n - ".join(errors)
+        raise ValueError(
+            f"{episode_id}: measured narration does not fit its visual cues:\n - {details}\n"
+            "Shorten the indicated narration cue(s); audio is never time-stretched or truncated."
+        )
+
+    audio_parts: list[bytes] = []
+    cue_data: list[dict] = []
+    cursor_samples = 0
+    for cue in prepared:
+        if cue["startSamples"] < cursor_samples:
+            raise ValueError(
+                f"{episode_id}: unexpected overlap before '{cue['id']}' after preflight."
+            )
+        silence_samples = cue["startSamples"] - cursor_samples
+        if silence_samples:
+            audio_parts.append(bytes(silence_samples * CHANNELS * SAMPLE_WIDTH))
+        audio_parts.append(cue["pcm"])
+        cursor_samples = cue["startSamples"] + cue["durationSamples"]
+        cue_data.append({
+            "id": cue["id"],
+            "text": cue["text"],
+            "startFrame": cue["startFrame"],
+            "startSeconds": round(cue["startSamples"] / SAMPLE_RATE, 3),
+            "durationSeconds": round(cue["durationSeconds"], 3),
+            "durationFrames": math.ceil(cue["durationSeconds"] * FPS),
+            "endFrame": cue["endFrame"],
+            "availableUntilFrame": cue["nextStartFrame"],
+        })
 
     total_samples = cursor_samples
     max_samples = round(DURATION_FRAMES / FPS * SAMPLE_RATE)
@@ -239,15 +269,25 @@ def main() -> int:
     args = parser.parse_args()
     episodes = list(SUPPORTED_EPISODES) if args.all else [args.episode]
 
-    try:
-        print(
-            "Pocket TTS will run through uvx in an isolated Python 3.14 environment "
-            "(tokenizers==0.23.3)."
-        )
-        for episode_id in episodes:
+    print(
+        "Pocket TTS will run through uvx in an isolated Python 3.14 environment "
+        "(tokenizers==0.23.3)."
+    )
+    failures: list[str] = []
+    for episode_id in episodes:
+        try:
             generate_episode(episode_id, args.voice)
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError, wave.Error) as error:
-        print(f"Audio generation failed: {error}", file=sys.stderr)
+        except (
+            OSError, ValueError, RuntimeError, subprocess.CalledProcessError, wave.Error
+        ) as error:
+            message = f"{episode_id}: {error}"
+            failures.append(message)
+            print(f"Audio generation failed: {message}", file=sys.stderr)
+
+    if failures:
+        print("\nAudio preflight failed for one or more episodes:", file=sys.stderr)
+        for failure in failures:
+            print(f" - {failure}", file=sys.stderr)
         return 1
     return 0
 
