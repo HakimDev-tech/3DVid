@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate original, deterministic 3DVid GLB hero assets (CC0-1.0)."""
 from __future__ import annotations
+import json
 import math
 from pathlib import Path
 import trimesh
@@ -82,4 +83,18 @@ def main():
         path=OUT/filename; scene.export(path); check=trimesh.load(path,force="scene")
         if len(check.geometry)<50 or not check.bounds.any() or not (check.bounds[1]>check.bounds[0]).all(): raise RuntimeError(f"Invalid GLB: {filename}")
         print(f"{path.relative_to(ROOT)}: {len(check.geometry)} meshes, {sum(len(m.faces) for m in check.geometry.values())} triangles, {path.stat().st_size} bytes")
+        manifest_path = ROOT / "public" / "asset-manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"provider": "3DVid", "assets": []}
+        manifest.setdefault("assets", [])
+        manifest["assets"] = [item for item in manifest["assets"] if item.get("id") != path.stem]
+        manifest["assets"].append({
+            "id": path.stem,
+            "source": "scripts/generate_episode_assets.py",
+            "license": "CC0 1.0",
+            "kind": "gltf",
+            "entry": str(path.relative_to(ROOT)).replace("\\\\", "/"),
+            "mesh_count": len(check.geometry),
+            "triangle_count": sum(len(m.faces) for m in check.geometry.values()),
+        })
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
 if __name__=="__main__": main()
