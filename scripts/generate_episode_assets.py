@@ -92,7 +92,7 @@ def main():
             "source": "scripts/generate_episode_assets.py",
             "license": "CC0 1.0",
             "kind": "gltf",
-            "entry": str(path.relative_to(ROOT)).replace("\\\\", "/"),
+            "entry": path.relative_to(ROOT).as_posix(),
             "mesh_count": len(check.geometry),
             "triangle_count": sum(len(m.faces) for m in check.geometry.values()),
         })
