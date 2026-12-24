@@ -1,0 +1,35 @@
+{
+  "name": "3dvid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render:ep1-pub": "remotion render src/index.ts Ep01ChronosZeroLandscape out/chronos-zero.mp4",
+    "render:ep1-physique": "remotion render src/index.ts Ep01HarmoniePendulesLandscape out/harmonie-pendules.mp4",
+    "render:ep1-cyber": "remotion render src/index.ts Ep01AnatomieChiffrementLandscape out/anatomie-chiffrement.mp4",
+    "render:ep1-archi": "remotion render src/index.ts Ep01SolsticePierreLandscape out/solstice-pierre.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.0.7",
+    "@react-three/fiber": "^9.1.2",
+    "@react-three/postprocessing": "^3.0.4",
+    "@remotion/google-fonts": "^4.0.300",
+    "@remotion/media-utils": "^4.0.300",
+    "@remotion/three": "^4.0.300",
+    "maath": "^0.10.8",
+    "postprocessing": "^6.37.8",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.300",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.300",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.175.0",
+    "typescript": "^5.8.2"
+  }
+}
